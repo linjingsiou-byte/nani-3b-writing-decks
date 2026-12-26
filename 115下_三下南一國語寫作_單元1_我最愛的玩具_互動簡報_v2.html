@@ -1,0 +1,3596 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>單元 1：我最愛的玩具｜三下南一國語手帳風寫作互動簡報（雙聲台灣國語版）</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — 手帳貼紙風色票、字級（全域 >= 12pt / 16px）與間距系統
+       ========================================================================== */
+    :root {
+      --bg-canvas: #1d2238;
+      --bg-dot: #353e63;
+      --bg-surface: #262d4a;
+      --ink-dark: #161829;
+      --ink-body: #20233a;
+      --ink-muted: #454a6b;
+      --ink-light: #ffffff;
+      --ink-light-sub: #dce3ff;
+
+      /* 粉彩閃卡色系（呼應單元 1 藍色主色票 + 多彩分站） */
+      --blue-bg: #cdeeff;
+      --blue-accent: #1368b8;
+      --pink-bg: #ffd9e4;
+      --pink-accent: #d93860;
+      --mint-bg: #ccf7e2;
+      --mint-accent: #0f7a52;
+      --yellow-bg: #fff2b2;
+      --yellow-accent: #9e6d00;
+      --lavender-bg: #e7dbff;
+      --lavender-accent: #5e30cc;
+      --cream-bg: #fffdf7;
+
+      --border-w: 2.5px;
+      --border-color: #161829;
+      --shadow-card: 6px 6px 0 var(--border-color);
+      --shadow-sm: 3px 3px 0 var(--border-color);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+
+      /* 響應式字級（嚴格遵守全域規範：所有文字元素最小 >= 16px / 12pt） */
+      --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", system-ui, -apple-system, sans-serif;
+      --font-mono: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      --scale-ui: 1;
+      --fs-hero: clamp(2.1rem, 4.6vw, 3.5rem);
+      --fs-h2: calc(clamp(1.5rem, 2.8vw, 2.15rem) * var(--scale-ui));
+      --fs-h3: calc(clamp(1.22rem, 2.1vw, 1.5rem) * var(--scale-ui));
+      --fs-body: calc(clamp(1.08rem, 1.45vw, 1.24rem) * var(--scale-ui));
+      --fs-small: calc(clamp(1rem, 1.15vw, 1.08rem) * var(--scale-ui));
+    }
+
+    body.is-bigscreen {
+      --scale-ui: 1.16;
+    }
+    body.is-bigscreen .deck-main {
+      max-width: 1240px;
+    }
+
+    @property --fade-start {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+    @property --fade-end {
+      syntax: "<length>";
+      inherits: false;
+      initial-value: 0px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 104px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: var(--fs-body);
+      line-height: 1.75;
+      color: var(--ink-body);
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--bg-dot) 1.8px, transparent 1.8px);
+      background-size: 24px 24px;
+      overflow-x: clip;
+    }
+
+    img, svg {
+      max-width: 100%;
+      display: block;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3.5px solid #ffdf40;
+      outline-offset: 3px;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: -120px;
+      left: 16px;
+      z-index: 200;
+      background: var(--yellow-bg);
+      color: var(--ink-dark);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-pill);
+      padding: 10px 20px;
+      font-size: 1rem;
+      font-weight: 900;
+      text-decoration: none;
+    }
+    .skip-link:focus { top: 14px; }
+
+    /* ==========================================================================
+       3. STICKY HEADER & SCROLL PROGRESS INDICATOR
+       ========================================================================== */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: rgba(29, 34, 56, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: var(--border-w) solid #404b78;
+    }
+
+    .top-nav-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-block-size: 38px;
+      padding: 5px 13px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--border-color);
+      background: var(--yellow-bg);
+      color: var(--ink-dark);
+      font-weight: 900;
+      font-size: 1rem;
+      text-decoration: none;
+      box-shadow: 2px 2px 0 var(--border-color);
+      white-space: nowrap;
+    }
+    .nav-home-link:hover {
+      background: var(--mint-bg);
+    }
+
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-light);
+      font-weight: 900;
+      font-size: 1.05rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-block-size: 40px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--border-color);
+      background: var(--cream-bg);
+      color: var(--ink-dark);
+      font-weight: 800;
+      font-size: 1rem;
+      text-decoration: none;
+      box-shadow: 2px 2px 0 var(--border-color);
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+
+    .nav-pill:hover {
+      transform: translate(-1px, -1px);
+      background: var(--blue-bg);
+    }
+
+    .nav-pill.is-active {
+      background: var(--yellow-bg);
+      box-shadow: 3px 3px 0 #ff6b8b;
+    }
+
+    .nav-pill-num {
+      display: inline-grid;
+      place-items: center;
+      min-inline-size: 24px;
+      min-block-size: 24px;
+      padding: 0 5px;
+      border-radius: 50%;
+      background: var(--ink-dark);
+      color: #fff;
+      font-size: 1rem;
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost-nav {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-block-size: 40px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      border: 2px solid #8a95c7;
+      background: transparent;
+      color: var(--ink-light);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .btn-ghost-nav:hover {
+      background: #323b61;
+      border-color: var(--yellow-bg);
+    }
+    .btn-ghost-nav[aria-pressed="true"] {
+      background: var(--yellow-bg);
+      color: var(--ink-dark);
+      border-color: var(--border-color);
+    }
+
+    @media (max-width: 820px) {
+      .top-nav-inner {
+        padding: 8px 12px;
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+      .nav-brand { display: none; }
+      .nav-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .nav-pills::-webkit-scrollbar { display: none; }
+      .nav-pill {
+        flex-shrink: 0;
+        padding: 5px 12px;
+        font-size: 1rem;
+      }
+      .nav-actions { display: none; }
+    }
+
+    .progress-track {
+      height: 7px;
+      width: 100%;
+      background: #2c3457;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      background: repeating-linear-gradient(
+        -45deg,
+        #4cc2ff 0px,
+        #4cc2ff 10px,
+        #ffd166 10px,
+        #ffd166 20px
+      );
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: scroll()) {
+        @keyframes grow-progress {
+          from { transform: scaleX(0); }
+          to { transform: scaleX(1); }
+        }
+        .progress-fill {
+          animation: grow-progress auto linear;
+          animation-timeline: scroll(root);
+        }
+      }
+    }
+
+    /* ==========================================================================
+       4. PAGE CONTAINER & SCRAPBOOK CARD PRIMITIVES
+       ========================================================================== */
+    .deck-main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 20px 115px;
+      display: flex;
+      flex-direction: column;
+      gap: 52px;
+    }
+
+    .scrap-card {
+      position: relative;
+      background: var(--cream-bg);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: clamp(22px, 3.2vw, 38px);
+    }
+
+    .scrap-card--dark {
+      background: var(--bg-surface);
+      color: var(--ink-light);
+      border-color: #6370a8;
+      box-shadow: 6px 6px 0 #0d101c;
+    }
+
+    .theme-blue { background: var(--blue-bg); }
+    .theme-pink { background: var(--pink-bg); }
+    .theme-mint { background: var(--mint-bg); }
+    .theme-yellow { background: var(--yellow-bg); }
+    .theme-lavender { background: var(--lavender-bg); }
+    .theme-cream { background: var(--cream-bg); }
+
+    .washi-tape {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 124px;
+      height: 25px;
+      border-radius: 3px;
+      opacity: 0.9;
+      border: 1.5px dashed rgba(22, 24, 41, 0.38);
+      pointer-events: none;
+    }
+    .washi-tape--blue { background: rgba(110, 198, 255, 0.88); transform: translateX(-50%) rotate(1.6deg); }
+    .washi-tape--yellow { background: rgba(255, 224, 102, 0.9); transform: translateX(-50%) rotate(-1.8deg); }
+    .washi-tape--green { background: rgba(114, 232, 180, 0.88); transform: translateX(-50%) rotate(2.1deg); }
+    .washi-tape--pink { background: rgba(255, 152, 182, 0.88); transform: translateX(-50%) rotate(-1.4deg); }
+
+    /* ==========================================================================
+       5. HERO SECTION
+       ========================================================================== */
+    .hero-card {
+      text-align: center;
+      padding-top: 46px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--blue-bg);
+      color: var(--ink-dark);
+      border: var(--border-w) solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      font-weight: 900;
+      font-size: var(--fs-small);
+      margin-bottom: 18px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 26px;
+      text-align: left;
+    }
+
+    @media (max-width: 760px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hero-mascot { margin: 0 auto; }
+    }
+
+    .sticker-title {
+      margin: 0 0 14px;
+      font-size: var(--fs-hero);
+      line-height: 1.24;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .sticker-word {
+      display: inline-block;
+      padding: 2px 12px;
+      margin: 3px 4px;
+      border-radius: 14px;
+      border: var(--border-w) solid var(--border-color);
+      box-shadow: 3px 3px 0 var(--border-color);
+      color: var(--ink-dark);
+    }
+
+    .hero-subtitle {
+      margin: 0 0 14px;
+      font-size: clamp(1.18rem, 2.05vw, 1.48rem);
+      font-weight: 800;
+      color: var(--ink-light);
+    }
+
+    .hero-meta {
+      margin: 0;
+      font-size: var(--fs-small);
+      color: var(--ink-light-sub);
+    }
+
+    .hero-mascot {
+      width: 164px;
+      flex-shrink: 0;
+    }
+
+    .intro-story-box {
+      margin-top: 24px;
+      padding: 20px 24px;
+      border-radius: var(--radius-md);
+      background: var(--cream-bg);
+      color: var(--ink-dark);
+      border: var(--border-w) solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+    }
+
+    .intro-story-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .reflection-title {
+      margin: 0;
+      font-size: var(--fs-h3);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .intro-story-text {
+      margin: 0 0 14px;
+      font-size: var(--fs-body);
+      line-height: 1.8;
+    }
+
+    .reflection-list {
+      margin: 0;
+      padding-left: 1.35em;
+      font-weight: 700;
+    }
+
+    .roadmap-row {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .roadmap-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-block-size: 44px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      border: var(--border-w) solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      font-size: var(--fs-small);
+      font-weight: 900;
+      text-decoration: none;
+      color: var(--ink-dark);
+      transition: transform 0.14s ease;
+    }
+    .roadmap-btn:hover { transform: translate(-2px, -2px); }
+
+    /* ==========================================================================
+       6. STATION HEADER & BLOCKS
+       ========================================================================== */
+    .station-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 26px;
+      border-bottom: 2.5px dashed rgba(22, 24, 41, 0.28);
+    }
+
+    .station-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .station-num-badge {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: var(--ink-dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      flex-shrink: 0;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .station-title {
+      margin: 0;
+      font-size: var(--fs-h2);
+      font-weight: 900;
+      color: var(--ink-dark);
+      line-height: 1.28;
+    }
+
+    .station-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 15px;
+      border-radius: var(--radius-pill);
+      background: #fff;
+      border: 2px solid var(--border-color);
+      font-weight: 800;
+      font-size: var(--fs-small);
+    }
+
+    .station-blocks {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .block-heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .block-heading {
+      margin: 0 0 12px;
+      font-size: var(--fs-h3);
+      font-weight: 900;
+      color: var(--ink-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .block-heading-row .block-heading {
+      margin-bottom: 0;
+    }
+
+    .btn-tactile {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-block-size: 42px;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--border-color);
+      background: var(--yellow-bg);
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: var(--fs-small);
+      font-weight: 900;
+      text-decoration: none;
+      box-shadow: 2.5px 2.5px 0 var(--border-color);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    .btn-tactile:hover {
+      transform: translate(-1px, -1px);
+      background: var(--mint-bg);
+    }
+    .btn-tactile:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--border-color);
+    }
+    .btn-tactile.is-copied,
+    .btn-tactile.is-playing,
+    .btn-tactile[aria-pressed="true"] {
+      background: var(--mint-bg);
+    }
+    .btn-tactile--white { background: #ffffff; }
+    .btn-tactile--blue { background: var(--blue-bg); }
+    .btn-tactile--pink { background: var(--pink-bg); }
+
+    .abc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .mini-card {
+      background: #fff;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 18px 20px;
+    }
+
+    .mini-card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .shape-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border-color);
+      font-weight: 900;
+      font-size: var(--fs-small);
+      color: var(--ink-dark);
+      white-space: nowrap;
+    }
+
+    .mini-card h4 {
+      margin: 0;
+      font-size: calc(1.16rem * var(--scale-ui));
+      font-weight: 900;
+      color: var(--ink-dark);
+    }
+
+    .mini-card p {
+      margin: 0;
+      font-size: var(--fs-body);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 16px;
+    }
+
+    .step-card {
+      background: #fff;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .step-circle {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      font-size: 1.1rem;
+      font-weight: 900;
+      background: var(--yellow-bg);
+      flex-shrink: 0;
+    }
+
+    .step-ratio-pill {
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--lavender-bg);
+      border: 1.5px solid var(--border-color);
+      font-size: var(--fs-small);
+      font-weight: 800;
+    }
+
+    .step-card h4 {
+      margin: 0;
+      font-size: calc(1.15rem * var(--scale-ui));
+      font-weight: 900;
+      color: var(--ink-dark);
+    }
+
+    .step-prompt-q {
+      margin: 0;
+      font-size: var(--fs-body);
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .step-example-box {
+      margin-top: auto;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f5f8ff;
+      border: 1.5px dashed #7f95d1;
+      font-size: var(--fs-small);
+      color: var(--ink-body);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .gallery-card {
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      background: #fff;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.14s ease;
+    }
+    .gallery-card:hover { transform: translate(-2px, -2px); }
+
+    .gallery-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      background: #f8faff;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 8px;
+    }
+
+    .gallery-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 900;
+      font-size: var(--fs-small);
+      color: var(--ink-dark);
+    }
+
+    .reveal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .reveal-card {
+      background: #fff;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+    }
+
+    .reveal-q {
+      font-weight: 900;
+      font-size: var(--fs-body);
+      margin: 0 0 12px;
+    }
+
+    .reveal-a {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--mint-bg);
+      border: 2px solid var(--border-color);
+      font-weight: 800;
+      font-size: var(--fs-body);
+    }
+    .reveal-a[hidden] { display: none; }
+
+    .prompt-box {
+      background: #fff;
+      border: 2.5px dashed var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .prompt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .prompt-label {
+      font-weight: 900;
+      font-size: var(--fs-body);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .prompt-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .prompt-code {
+      margin: 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #f4f6ff;
+      border: 1.5px solid #c5cef0;
+      font-family: var(--font-sans);
+      font-size: var(--fs-small);
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--ink-dark);
+    }
+
+    .guardrails-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .guard-item {
+      background: #fff;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .guard-icon {
+      font-size: 1.6rem;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .guard-desc {
+      font-size: var(--fs-body);
+    }
+
+    /* 摺疊手風琴 */
+    .technique-columns {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .accordion-box {
+      background: rgba(255, 255, 255, 0.72);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .accordion-item {
+      background: #ffffff;
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
+      box-shadow: 2.5px 2.5px 0 var(--border-color);
+      overflow: clip;
+    }
+
+    .accordion-item > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 13px 16px;
+      font-weight: 900;
+      font-size: var(--fs-body);
+      color: var(--ink-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+    .accordion-item > summary::-webkit-details-marker { display: none; }
+    .accordion-item > summary:hover { background: #f5f8ff; }
+
+    .accordion-item > summary::before {
+      content: "";
+      inline-size: 0.9em;
+      block-size: 0.9em;
+      flex-shrink: 0;
+      background-color: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 9l6 6 6-6' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+      rotate: -90deg;
+    }
+    .accordion-item[open] > summary::before { rotate: 0deg; }
+
+    .accordion-item::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+    .accordion-item:not([open])::details-content { block-size: 0; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .accordion-item > summary::before { transition: rotate 0.2s ease; }
+      .accordion-item::details-content {
+        transition: block-size 0.26s ease-in-out, content-visibility 0.26s ease-in-out, display 0.26s ease-in-out;
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    .accordion-body {
+      padding: 12px 16px 16px;
+      border-top: 1.5px dashed rgba(22, 24, 41, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .accordion-example { margin: 0; font-size: var(--fs-body); line-height: 1.75; }
+    .accordion-tip {
+      margin: 0;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--yellow-bg);
+      font-size: var(--fs-small);
+      font-weight: 800;
+    }
+
+    /* 詞彙百寶箱 */
+    .vocab-categories {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .vocab-cat-card {
+      background: #ffffff;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 16px 18px;
+    }
+
+    .vocab-cat-title {
+      margin: 0 0 12px;
+      font-size: calc(1.12rem * var(--scale-ui));
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vocab-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .vocab-chip {
+      cursor: pointer;
+      min-block-size: 44px;
+      padding: 7px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      background: var(--cream-bg);
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: var(--fs-body);
+      font-weight: 800;
+      box-shadow: 2px 2px 0 var(--border-color);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    .vocab-chip:hover { transform: translate(-1px, -1px); background: var(--yellow-bg); }
+    .vocab-chip[aria-pressed="true"] {
+      background: var(--mint-bg);
+      box-shadow: 3px 3px 0 var(--mint-accent);
+    }
+
+    .vocab-basket {
+      margin-top: 16px;
+      background: #ffffff;
+      border: 2.5px dashed var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .vocab-basket-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: var(--fs-body);
+    }
+
+    .basket-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--yellow-bg);
+      border: 2px solid var(--border-color);
+      font-weight: 900;
+    }
+
+    /* 句子魔法階梯 */
+    .ladder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .ladder-card {
+      background: #ffffff;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 20px;
+    }
+
+    .ladder-title {
+      margin: 0 0 14px;
+      font-size: calc(1.16rem * var(--scale-ui));
+      font-weight: 900;
+      color: var(--ink-dark);
+    }
+
+    .ladder-steps-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .ladder-step-btn {
+      cursor: pointer;
+      min-block-size: 44px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      background: #f2f4fc;
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: var(--fs-small);
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    .ladder-step-btn:hover { background: var(--blue-bg); }
+    .ladder-step-btn[aria-pressed="true"] {
+      background: var(--yellow-bg);
+      box-shadow: 3px 3px 0 var(--border-color);
+      transform: translate(-1px, -1px);
+    }
+
+    .ladder-display {
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: var(--cream-bg);
+      border: 2px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ladder-sentence {
+      margin: 0;
+      font-size: calc(1.18rem * var(--scale-ui));
+      font-weight: 800;
+      line-height: 1.8;
+      color: var(--ink-dark);
+    }
+
+    .ladder-sentence mark {
+      background: var(--yellow-bg);
+      color: var(--ink-dark);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border-bottom: 2.5px solid #e09f00;
+    }
+
+    .ladder-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: var(--fs-small);
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+
+    /* 五篇範文無障礙 Tabs */
+    .essay-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .essay-lenses {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .essay-tablist {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: inline proximity;
+      scroll-padding-inline: 2.5rem;
+      padding: 4px 4px 12px;
+      scrollbar-width: thin;
+      --fade-size: 2.5rem;
+      --fade-dir: right;
+      --fade-start-pos: 0;
+      --fade-end-pos: 100%;
+    }
+
+    @supports (animation-timeline: scroll()) {
+      .essay-tablist {
+        mask:
+          linear-gradient(black, black) no-clip subtract,
+          linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--fade-start) 100% no-repeat no-clip,
+          linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--fade-end) 100% no-repeat no-clip;
+        animation: reveal-fade-start linear both, hide-fade-end linear both;
+        animation-timeline: scroll(self inline);
+        animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+      }
+      @keyframes reveal-fade-start { to { --fade-start: var(--fade-size); } }
+      @keyframes hide-fade-end { from { --fade-end: var(--fade-size); } }
+    }
+
+    .essay-tab {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      cursor: pointer;
+      min-block-size: 46px;
+      padding: 10px 18px;
+      border-radius: 14px 14px 8px 8px;
+      border: 2px solid var(--border-color);
+      background: #ffffff;
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: var(--fs-small);
+      font-weight: 900;
+      transition: background-color 0.14s ease;
+    }
+    .essay-tab:hover { background: var(--blue-bg); }
+    .essay-tab[aria-selected="true"] { background: var(--yellow-bg); }
+    .essay-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 6px 3px;
+      border-block-end: 4px solid var(--ink-dark);
+      border-radius: 2px;
+    }
+
+    .essay-panels-host { display: block; }
+    .essay-tabpanel {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+
+    .essay-panel-card {
+      background: #ffffff;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: clamp(18px, 2.5vw, 28px);
+    }
+
+    .essay-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 2px dashed rgba(22, 24, 41, 0.22);
+    }
+
+    .essay-panel-title {
+      margin: 0;
+      font-size: var(--fs-h3);
+      font-weight: 900;
+      color: var(--ink-dark);
+    }
+
+    .essay-anatomy-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .anatomy-chip {
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--border-color);
+      font-size: var(--fs-small);
+      font-weight: 800;
+    }
+
+    .essay-paragraphs {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .essay-para-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .para-role-tag {
+      display: none;
+      align-self: flex-start;
+      padding: 3px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--blue-bg);
+      border: 1.5px solid var(--border-color);
+      font-size: var(--fs-small);
+      font-weight: 900;
+      color: var(--ink-dark);
+    }
+    .show-structure .para-role-tag { display: inline-flex; }
+    .show-structure .essay-para-row {
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #f8faff;
+      border-left: 5px solid var(--blue-accent);
+    }
+
+    .essay-para-text {
+      margin: 0;
+      text-indent: 2em;
+      font-size: var(--fs-body);
+      line-height: 1.9;
+      color: var(--ink-dark);
+    }
+    .is-poem-mode .essay-para-text {
+      text-indent: 0;
+      white-space: pre-line;
+      padding-left: 12px;
+      border-left: 3.5px solid var(--lavender-accent);
+      font-weight: 700;
+    }
+
+    .hl-word { background: transparent; color: inherit; padding: 0; border-radius: 6px; }
+    .show-highlights .hl-word {
+      background: var(--yellow-bg);
+      padding: 2px 5px;
+      border-bottom: 2.5px solid #e09800;
+      font-weight: 800;
+    }
+
+    /* 寫作試寫＆診斷艙 */
+    .workbench-card {
+      background: #ffffff;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: clamp(18px, 2.6vw, 28px);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .punct-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #f4f6ff;
+      border: 2px solid var(--border-color);
+    }
+
+    .punct-btn {
+      cursor: pointer;
+      min-inline-size: 46px;
+      min-block-size: 46px;
+      padding: 6px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      background: #ffffff;
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: 1.15rem;
+      font-weight: 900;
+      box-shadow: 2px 2px 0 var(--border-color);
+    }
+    .punct-btn:hover { background: var(--yellow-bg); }
+
+    .draft-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .draft-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--cream-bg);
+      border: 2px solid var(--border-color);
+    }
+
+    .draft-label {
+      font-weight: 900;
+      font-size: var(--fs-body);
+      color: var(--ink-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .draft-hint { margin: 0; font-size: var(--fs-small); color: var(--ink-muted); }
+
+    .draft-textarea {
+      field-sizing: content;
+      height: auto;
+      width: 100%;
+      min-block-size: 3.5lh;
+      max-block-size: 10lh;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--border-color);
+      background: #ffffff;
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: var(--fs-body);
+      line-height: 1.75;
+      resize: vertical;
+    }
+
+    .diagnostics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .diag-panel {
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: #f8faff;
+      border: 2px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .diag-title {
+      margin: 0;
+      font-size: calc(1.1rem * var(--scale-ui));
+      font-weight: 900;
+      color: var(--ink-dark);
+    }
+
+    .weight-bar {
+      height: 24px;
+      width: 100%;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--border-color);
+      background: #e9ecf7;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .weight-seg { height: 100%; transition: width 0.25s ease; }
+    .weight-seg--1 { background: #9ad8ff; }
+    .weight-seg--2 { background: #ffd166; }
+    .weight-seg--3 { background: #ff8fab; }
+    .weight-seg--4 { background: #8ce9bf; }
+
+    .medal-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .medal-badge {
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--border-color);
+      background: #eceef7;
+      color: var(--ink-muted);
+      font-size: var(--fs-small);
+      font-weight: 800;
+    }
+    .medal-badge.is-earned {
+      background: var(--yellow-bg);
+      color: var(--ink-dark);
+      box-shadow: 2px 2px 0 var(--border-color);
+    }
+
+    .workbench-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .deck-footer { text-align: center; }
+    .footer-privacy {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      background: var(--yellow-bg);
+      color: var(--ink-dark);
+      border: var(--border-w) solid var(--border-color);
+      font-weight: 800;
+      font-size: var(--fs-small);
+      margin-bottom: 18px;
+    }
+    .footer-credit { margin: 18px 0 0; color: var(--ink-light-sub); font-size: var(--fs-small); }
+
+    .timer-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 95;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: var(--border-w) solid var(--border-color);
+      background: var(--lavender-bg);
+      color: var(--ink-dark);
+      box-shadow: 4px 4px 0 var(--border-color);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 1.65rem;
+      transition: transform 0.14s ease;
+    }
+    .timer-fab:hover { transform: scale(1.06); }
+    .timer-fab.is-running { background: var(--pink-bg); }
+
+    .timer-panel {
+      position: fixed;
+      right: 22px;
+      bottom: 98px;
+      z-index: 96;
+      width: min(330px, calc(100vw - 32px));
+      background: var(--cream-bg);
+      color: var(--ink-dark);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 18px;
+    }
+    .timer-panel[hidden] { display: none; }
+
+    .timer-panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 2.8rem;
+      font-weight: 900;
+      text-align: center;
+      padding: 10px;
+      margin: 8px 0 12px;
+      border-radius: 14px;
+      background: var(--bg-canvas);
+      color: #fff2b2;
+      border: var(--border-w) solid var(--border-color);
+    }
+    .timer-presets, .timer-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    dialog.lightbox-dialog {
+      padding: 0;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      background: var(--cream-bg);
+      color: var(--ink-dark);
+      width: min(900px, calc(100vw - 28px));
+      max-height: calc(100vh - 40px);
+      overflow: auto;
+    }
+    dialog.lightbox-dialog:modal { overscroll-behavior: contain; }
+    dialog.lightbox-dialog::backdrop {
+      background: rgba(16, 18, 32, 0.8);
+      backdrop-filter: blur(3px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+    .lightbox-inner { padding: 20px 24px 24px; }
+    .lightbox-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .lightbox-title { margin: 0; font-size: 1.35rem; font-weight: 900; }
+    .lightbox-stage {
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: #fff;
+      padding: 14px;
+      display: grid;
+      place-items: center;
+    }
+    .lightbox-stage img, .lightbox-stage svg { max-height: 64vh; width: auto; }
+    .lightbox-note { margin: 12px 0 0; font-size: var(--fs-small); color: var(--ink-muted); }
+
+    @media print {
+      @page { size: A4 portrait; margin: 14mm; }
+      body {
+        background: #ffffff !important;
+        color: #111111 !important;
+        font-size: 12pt !important;
+        line-height: 1.6;
+      }
+      .top-nav, .timer-fab, .timer-panel, .btn-copy-prompt, .btn-reveal-toggle,
+      .btn-speak, .essay-toolbar, .essay-tablist, .punct-bar, .workbench-actions,
+      .skip-link, dialog { display: none !important; }
+      .deck-main { max-width: 100%; padding: 0; gap: 18pt; }
+      .scrap-card, .scrap-card--dark {
+        background: #ffffff !important;
+        color: #111111 !important;
+        border: 1.5pt solid #222222 !important;
+        box-shadow: none !important;
+        padding: 14pt !important;
+      }
+      .hero-subtitle, .hero-meta, .footer-credit { color: #222222 !important; }
+      .washi-tape { display: none !important; }
+      .mini-card, .step-card, .gallery-card, .reveal-card, .guard-item,
+      .prompt-box, .vocab-cat-card, .ladder-card, .essay-panel-card {
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .reveal-a[hidden], .essay-tabpanel[hidden] {
+        display: block !important;
+        content-visibility: visible !important;
+        margin-bottom: 12pt !important;
+      }
+      .accordion-item::details-content {
+        block-size: auto !important;
+        content-visibility: visible !important;
+        display: block !important;
+      }
+      .para-role-tag { display: inline-flex !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#heroTitle">跳到主要簡報內容</a>
+
+  <header class="top-nav" id="topNav">
+    <div class="top-nav-inner">
+      <div class="nav-brand-group">
+        <a class="nav-home-link" href="index.html">🏠 總選單</a>
+        <a class="nav-brand" href="#hero" id="navBrand">🧸 三下寫作 U1</a>
+      </div>
+      <nav class="nav-pills" id="navPills" aria-label="分站導覽"></nav>
+      <div class="nav-actions">
+        <button type="button" class="btn-ghost-nav" id="btnBigScreen" aria-pressed="false">
+          📺 大屏放大
+        </button>
+        <button type="button" class="btn-ghost-nav" id="btnPrint">
+          🖨️ 列印講義
+        </button>
+      </div>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <main class="deck-main" id="deckMain"></main>
+
+  <button
+    type="button"
+    class="timer-fab"
+    id="timerFab"
+    aria-label="開啟課堂倒數計時器"
+    aria-expanded="false"
+    aria-controls="timerPanel"
+  >⏱️</button>
+
+  <aside class="timer-panel" id="timerPanel" aria-label="課堂倒數計時器" hidden>
+    <div class="timer-panel-head">
+      <strong>⏱️ 寫作課堂倒數計時</strong>
+      <button type="button" class="btn-tactile" id="timerCloseBtn">關閉</button>
+    </div>
+    <div class="timer-display" id="timerDisplay" aria-live="off">03:00</div>
+    <div class="timer-presets">
+      <button type="button" class="btn-tactile" data-seconds="60">1 分</button>
+      <button type="button" class="btn-tactile" data-seconds="180">3 分</button>
+      <button type="button" class="btn-tactile" data-seconds="300">5 分</button>
+      <button type="button" class="btn-tactile" data-seconds="600">10 分</button>
+    </div>
+    <div class="timer-controls">
+      <button type="button" class="btn-tactile" id="timerStartBtn">▶ 開始</button>
+      <button type="button" class="btn-tactile" id="timerResetBtn">↺ 重設</button>
+    </div>
+  </aside>
+
+  <div class="visually-hidden" id="liveAnnouncer" aria-live="polite" aria-atomic="true"></div>
+
+  <dialog class="lightbox-dialog" id="lightboxDialog" closedby="any" aria-labelledby="lightboxTitle">
+    <div class="lightbox-inner">
+      <div class="lightbox-head">
+        <h1 class="lightbox-title" id="lightboxTitle">圖解預覽</h1>
+        <form method="dialog">
+          <button type="submit" class="btn-tactile" autofocus>✕ 關閉</button>
+        </form>
+      </div>
+      <div class="lightbox-stage" id="lightboxStage"></div>
+      <p class="lightbox-note" id="lightboxNote"></p>
+    </div>
+  </dialog>
+
+  <script>
+    /* ==========================================================================
+       ✏️ DECK_DATA 簡報內容資料層（單元 1：我最愛的玩具｜雙聲台灣國語配音版 v2）
+       - 男老師 Puck：引導文、開頭 5 招、結尾 5 招、句子擴寫階梯
+       - 女老師 Zephyr：詞彙百寶箱 24 詞、五篇多元範文全文
+       ========================================================================== */
+    const DECK_DATA = {
+      meta: {
+        audioBase: "audio/u1",
+        storageKey: "nani_3b_writing_u1_v2",
+        pageTitle: "單元 1：我最愛的玩具｜115下三下南一版國語寫作互動簡報",
+        brandLabel: "🧸 U1 我最愛的玩具",
+        badge: "115 學年度三下南一國語 ｜ 🎙️ Gemini 雙聲台灣國語真人級朗讀版",
+        presenter: "國語文寫作引導 ｜ 中年級篇章起承轉合＆五感描寫訓練",
+        eventInfo: "男聲引導（Puck）× 女聲範文（Zephyr）",
+        padletUrl: "https://padlet.com/nehsptsp/115-s026oup8gfzkjbibkdt5",
+        privacyReminder: "🔒 課堂提醒：在線上看板或 AI 工具分享作品時，請使用「班級座號或暱稱」，保護個人隱私喔！",
+        unitCode: "u1",
+        essayTitle: "我最愛的玩具",
+        unitFullLabel: "單元 1：我最愛的玩具",
+        badgeBg: "#cdeeff",
+        medals: [
+          { id: "medalVisual", label: "👀 視覺色彩", pattern: "紅|藍|黃|綠|白|黑|紫|橘|粉|金|銀|色|彩|閃|亮|圓|方|大|小" },
+          { id: "medalSound", label: "👂 聲音音效", pattern: "喀嚓|咻|唰|嘩啦|轟|砰|叮|咚|聲|音|叫|喊|笑|唱" },
+          { id: "medalTouch", label: "🤲 觸感材質", pattern: "軟|硬|毛茸茸|滑|粗|冰|暖|溫|抱|摸|握|按|壓|轉" },
+          { id: "medalStory", label: "💖 心情與故事", pattern: "有一次|記得|那一天|結果|沒想到|開心|難過|生氣|挫折|喜歡|寶貝|珍惜|陪" }
+        ]
+      },
+
+      hero: {
+        stickerTitle: [
+          { text: "單元 1", bg: "#cdeeff" },
+          { text: "我最愛的", bg: "#fff2b2" },
+          { text: "玩具", bg: "#ffd9e4" }
+        ],
+        subtitle: "用五感放大鏡描寫外觀、寫下專屬小故事，讓大家也愛上你的祕密好朋友！",
+        introTitle: "💌 一、寫作前引導文",
+        introAudio: "audio/u1/intro.mp3",
+        introText: "同學們，在你的房間或書桌旁，是不是住著一位每天陪你玩耍的「祕密好朋友」呢？它可能是陪你度過睡前時光的毛絨娃娃、能拼出奇幻世界的積木，或是在客廳裡疾馳的遙控車。每一件玩具都有自己獨特的模樣，也藏著你最開心的回憶。今天，請挑選一件你最喜歡的玩具，用生動的文字介紹它的外觀、玩法，以及你們之間的專屬故事，讓大家也愛上你的寶貝玩具吧！",
+        reflections: [
+          "想一想：如果只能帶「一件」最寶貝的玩具去參加分享會，你會選誰？",
+          "摸一摸、聽一聽：它身上有沒有一個最特別的顏色、聲音或小機關？"
+        ]
+      },
+
+      stations: [
+        {
+          id: "station-1",
+          num: "1",
+          shortTitle: "段落藍圖",
+          title: "第一站：四段式作文藍圖與啟發提問",
+          tag: "🗺️ 結構鷹架",
+          theme: "theme-blue",
+          tape: "washi-tape--yellow",
+          blocks: [
+            {
+              type: "abc-grid",
+              heading: "📌 寫好「我最愛的玩具」的三把金鑰匙",
+              items: [
+                {
+                  badge: "▲ A 選對主角",
+                  badgeBg: "#fff2b2",
+                  title: "挑一件最有故事的玩具",
+                  text: "不用寫很多件玩具！只要鎖定「最愛的一件」，說清楚它的名字、是誰送的或怎麼來的，焦點最集中。"
+                },
+                {
+                  badge: "● B 五感特寫",
+                  badgeBg: "#ffd9e4",
+                  title: "像攝影機一樣拍特寫",
+                  text: "從整體到細節（或從上到下），寫出眼睛看到的顏色形狀、手摸到的觸感、耳朵聽見的聲音。"
+                },
+                {
+                  badge: "★ C 專屬故事",
+                  badgeBg: "#ccf7e2",
+                  title: "加上一次難忘的回憶",
+                  text: "除了寫平常怎麼玩，再加一件「印象最深刻的小插曲」（比賽、摔壞修好、傷心陪伴），文章立刻活起來！"
+                }
+              ]
+            },
+            {
+              type: "steps",
+              heading: "🪜 二、大綱與啟發性提問（跟著問題想，不怕沒話寫）",
+              steps: [
+                {
+                  num: "①",
+                  ratio: "第 1 段｜約 15%",
+                  title: "隆重介紹（名稱與來歷）",
+                  desc: "你最愛的玩具是什麼？它是誰送的，或是在哪裡買的？",
+                  example: "例句：在我滿滿的玩具箱裡，我最寶貝的是去年生日時爸爸送我的「星際變形機器人」。"
+                },
+                {
+                  num: "②",
+                  ratio: "第 2 段｜約 25%",
+                  title: "外觀大特寫（色・形・觸感）",
+                  desc: "它長什麼樣子？摸起來有什麼感覺？有哪些特別的機關或特徵？",
+                  example: "例句：它全身披著亮晶晶的藍銀色盔甲，胸口還有一顆按下去就會發光的紅色寶石。"
+                },
+                {
+                  num: "③",
+                  ratio: "第 3 段｜約 45% 主力段",
+                  title: "我們的快樂時光（玩法與故事）",
+                  desc: "你平常怎麼玩它？有沒有發生過一件讓你印象最深刻的事？",
+                  example: "例句：每個週末下午，我都會和弟弟舉辦機器人大賽，有一次它不小心摔斷了手臂，我急得差點哭出來。"
+                },
+                {
+                  num: "④",
+                  ratio: "第 4 段｜約 15%",
+                  title: "珍藏的心意（情感與承諾）",
+                  desc: "這個玩具對你來說有什麼特別的意義？你會怎麼愛護它？",
+                  example: "例句：它不只是一個玩具，更是陪伴我長大的好夥伴，我一定要好好珍惜它。"
+                }
+              ]
+            },
+            {
+              type: "gallery",
+              heading: "🔍 點擊圖解開啟大屏燈箱（觀察順序 ＆ 段落黃金比例）",
+              items: [
+                {
+                  title: "圖解 1：外觀大特寫「從上到下・五感觀察放大鏡」",
+                  caption: "點我看大圖 🔍",
+                  note: "描寫外觀切忌東寫一句、西寫一句！先講整體印象（圓滾滾／流線型），再從頭、身體到四肢／輪胎依序特寫。",
+                  svgHtml: `
+                    <svg viewBox="0 0 520 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="玩具外觀從上到下五感觀察順序圖解">
+                      <rect width="520" height="290" rx="16" fill="#fffdf7"/>
+                      <circle cx="225" cy="68" r="22" fill="#d99b66" stroke="#161829" stroke-width="3"/>
+                      <circle cx="295" cy="68" r="22" fill="#d99b66" stroke="#161829" stroke-width="3"/>
+                      <circle cx="260" cy="100" r="44" fill="#e6ac77" stroke="#161829" stroke-width="3"/>
+                      <circle cx="244" cy="92" r="6" fill="#161829"/>
+                      <circle cx="276" cy="92" r="6" fill="#161829"/>
+                      <circle cx="242" cy="90" r="2" fill="#ffffff"/>
+                      <circle cx="274" cy="90" r="2" fill="#ffffff"/>
+                      <ellipse cx="260" cy="108" rx="12" ry="9" fill="#fff2dc" stroke="#161829" stroke-width="2"/>
+                      <circle cx="260" cy="105" r="4.5" fill="#5c381c"/>
+                      <polygon points="260,145 240,136 240,154" fill="#ff6b8b" stroke="#161829" stroke-width="2.5"/>
+                      <polygon points="260,145 280,136 280,154" fill="#ff6b8b" stroke="#161829" stroke-width="2.5"/>
+                      <circle cx="260" cy="145" r="5" fill="#fff2b2" stroke="#161829" stroke-width="2"/>
+                      <ellipse cx="260" cy="196" rx="50" ry="54" fill="#e6ac77" stroke="#161829" stroke-width="3"/>
+                      <ellipse cx="260" cy="198" rx="30" ry="34" fill="#fff2dc" stroke="#161829" stroke-width="2" stroke-dasharray="4 3"/>
+                      <circle cx="204" cy="178" r="18" fill="#d99b66" stroke="#161829" stroke-width="3"/>
+                      <circle cx="316" cy="178" r="18" fill="#d99b66" stroke="#161829" stroke-width="3"/>
+                      <circle cx="226" cy="246" r="20" fill="#d99b66" stroke="#161829" stroke-width="3"/>
+                      <circle cx="294" cy="246" r="20" fill="#d99b66" stroke="#161829" stroke-width="3"/>
+                      <rect x="16" y="34" width="166" height="54" rx="12" fill="#cdeeff" stroke="#161829" stroke-width="2.5"/>
+                      <text x="99" y="57" text-anchor="middle" font-size="15" font-weight="900" fill="#161829">① 整體印象（形狀顏色）</text>
+                      <text x="99" y="77" text-anchor="middle" font-size="13" font-weight="700" fill="#20233a">焦糖色、圓滾滾的身軀</text>
+                      <line x1="182" y1="62" x2="215" y2="80" stroke="#161829" stroke-width="2.5"/>
+                      <rect x="338" y="42" width="166" height="54" rx="12" fill="#fff2b2" stroke="#161829" stroke-width="2.5"/>
+                      <text x="421" y="65" text-anchor="middle" font-size="15" font-weight="900" fill="#161829">② 頭部五官（由上往下）</text>
+                      <text x="421" y="85" text-anchor="middle" font-size="13" font-weight="700" fill="#20233a">像黑珍珠般閃亮的圓眼睛</text>
+                      <line x1="338" y1="72" x2="285" y2="90" stroke="#161829" stroke-width="2.5"/>
+                      <rect x="338" y="132" width="166" height="54" rx="12" fill="#ffd9e4" stroke="#161829" stroke-width="2.5"/>
+                      <text x="421" y="155" text-anchor="middle" font-size="15" font-weight="900" fill="#161829">③ 特別特徵／小機關</text>
+                      <text x="421" y="175" text-anchor="middle" font-size="13" font-weight="700" fill="#20233a">脖子繫著紅色蝴蝶結</text>
+                      <line x1="338" y1="156" x2="283" y2="146" stroke="#161829" stroke-width="2.5"/>
+                      <rect x="16" y="172" width="166" height="58" rx="12" fill="#ccf7e2" stroke="#161829" stroke-width="2.5"/>
+                      <text x="99" y="195" text-anchor="middle" font-size="15" font-weight="900" fill="#161829">④ 雙手觸感＋比喻</text>
+                      <text x="99" y="216" text-anchor="middle" font-size="13" font-weight="700" fill="#20233a">軟綿綿，像抱著溫暖的雲</text>
+                      <line x1="182" y1="200" x2="228" y2="198" stroke="#161829" stroke-width="2.5"/>
+                    </svg>
+                  `
+                },
+                {
+                  title: "圖解 2：中年級記敘文「段落體重計」黃金比例（約 380 字）",
+                  caption: "點我看大圖 🔍",
+                  note: "中年級小朋友最容易把第 1 段寫太長、第 3 段兩句就結束！記得把「玩法＋難忘小故事」寫到將近一半喔！",
+                  svgHtml: `
+                    <svg viewBox="0 0 520 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四段式作文段落體重計字數比例圖解">
+                      <rect width="520" height="290" rx="16" fill="#fffdf7"/>
+                      <text x="260" y="36" text-anchor="middle" font-size="18" font-weight="900" fill="#161829">⚖️ 三年級作文「段落體重計」（目標約 350～400 字）</text>
+                      <rect x="30" y="62" width="70" height="58" rx="10" fill="#cdeeff" stroke="#161829" stroke-width="2.5"/>
+                      <text x="65" y="88" text-anchor="middle" font-size="15" font-weight="900" fill="#161829">第 1 段</text>
+                      <text x="65" y="108" text-anchor="middle" font-size="13" font-weight="800" fill="#161829">15%</text>
+                      <rect x="106" y="62" width="114" height="58" rx="10" fill="#fff2b2" stroke="#161829" stroke-width="2.5"/>
+                      <text x="163" y="88" text-anchor="middle" font-size="15" font-weight="900" fill="#161829">第 2 段：外觀</text>
+                      <text x="163" y="108" text-anchor="middle" font-size="13" font-weight="800" fill="#161829">25%</text>
+                      <rect x="226" y="54" width="194" height="74" rx="12" fill="#ffd9e4" stroke="#161829" stroke-width="3"/>
+                      <text x="323" y="86" text-anchor="middle" font-size="16" font-weight="900" fill="#161829">★ 第 3 段：玩法＋小故事</text>
+                      <text x="323" y="110" text-anchor="middle" font-size="14" font-weight="900" fill="#d93860">45%（全文最精彩肚子！）</text>
+                      <rect x="426" y="62" width="64" height="58" rx="10" fill="#ccf7e2" stroke="#161829" stroke-width="2.5"/>
+                      <text x="458" y="88" text-anchor="middle" font-size="15" font-weight="900" fill="#161829">第 4 段</text>
+                      <text x="458" y="108" text-anchor="middle" font-size="13" font-weight="800" fill="#161829">15%</text>
+                      <rect x="30" y="152" width="222" height="112" rx="14" fill="#f4f6ff" stroke="#161829" stroke-width="2"/>
+                      <text x="46" y="180" font-size="15" font-weight="900" fill="#161829">✅ 健康好文章長這樣：</text>
+                      <text x="46" y="205" font-size="13.5" font-weight="700" fill="#20233a">• 開頭 50~60 字快速亮出主角</text>
+                      <text x="46" y="227" font-size="13.5" font-weight="700" fill="#20233a">• 外觀 90~100 字寫色彩與機關</text>
+                      <text x="46" y="249" font-size="13.5" font-weight="700" fill="#20233a">• 故事 160~180 字有動作與心情</text>
+                      <rect x="268" y="152" width="222" height="112" rx="14" fill="#fff5f7" stroke="#161829" stroke-width="2"/>
+                      <text x="284" y="180" font-size="15" font-weight="900" fill="#d93860">⚠️ 小心避開兩種地雷：</text>
+                      <text x="284" y="205" font-size="13.5" font-weight="700" fill="#20233a">• 買玩具逛百貨公司寫了半頁</text>
+                      <text x="284" y="227" font-size="13.5" font-weight="700" fill="#20233a">• 一直寫「然後…然後…然後…」</text>
+                      <text x="284" y="249" font-size="13.5" font-weight="700" fill="#20233a">• 一句話超過 45 字忘記加逗號</text>
+                    </svg>
+                  `
+                }
+              ]
+            }
+          ]
+        },
+
+        {
+          id: "station-2",
+          num: "2",
+          shortTitle: "開頭與結尾",
+          title: "第二站：多元開頭 5 招 ＆ 多元結尾 5 招",
+          tag: "✨ 吸睛魔法",
+          theme: "theme-pink",
+          tape: "washi-tape--blue",
+          blocks: [
+            {
+              type: "technique-accordions",
+              heading: "🎭 點擊展開看範例（按 🔊 聽男老師台灣國語示範朗讀）",
+              columns: [
+                {
+                  id: "acc-openings",
+                  boxTitle: "🚀 三、多元開頭寫法（5 種範例）",
+                  items: [
+                    {
+                      name: "1. 破題法",
+                      badge: "最穩健",
+                      audio: "audio/u1/open-1.mp3",
+                      example: "我的房間裡有各式各樣的玩具，但最讓我愛不釋手的，是那隻陪我一起睡覺的棕色泰迪熊。",
+                      tip: "秘訣：先說自己有很多玩具，再用「但最讓我愛不釋手的，是……」直接亮出主角！"
+                    },
+                    {
+                      name: "2. 聲音法",
+                      badge: "最有臨場感",
+                      audio: "audio/u1/open-2.mp3",
+                      example: "「喀嚓！喀嚓！」每當客廳傳來清脆的拼接聲，就知道我又在和最愛的樂高積木展開奇幻冒險囉！",
+                      tip: "秘訣：把玩具發出的聲音（喀嚓、咻、唰唰唰）放在第一句，讀者馬上聽見畫面！"
+                    },
+                    {
+                      name: "3. 提問法",
+                      badge: "最勾好奇心",
+                      audio: "audio/u1/open-3.mp3",
+                      example: "你猜猜看，誰有著亮晶晶的黑眼珠、軟綿綿的肚子，每天晚上都乖乖在枕頭旁等我回家呢？沒錯，就是我的寶貝玩偶「布丁」！",
+                      tip: "秘訣：像出謎語一樣先講 2 個特徵，再用「沒錯，就是……」揭曉答案！"
+                    },
+                    {
+                      name: "4. 比喻法",
+                      badge: "最有想像力",
+                      audio: "audio/u1/open-4.mp3",
+                      example: "對我來說，這盒五彩繽紛的積木就像一座神奇的魔法寶箱，只要動動手指，就能變出城堡、火箭和恐龍世界。",
+                      tip: "秘訣：用「就像……」把玩具比喻成魔法寶箱、小紳士或閃電戰士！"
+                    },
+                    {
+                      name: "5. 動作法",
+                      badge: "最有動感",
+                      audio: "audio/u1/open-5.mp3",
+                      example: "我小心翼翼地按下遙控器的開關，看著紅色的越野車「咻」地一聲衝過客廳，這就是我最喜歡的玩具——「閃電號」。",
+                      tip: "秘訣：直接從你正在操作玩具的帥氣動作開始寫，像電影開場一樣刺激！"
+                    }
+                  ]
+                },
+                {
+                  id: "acc-endings",
+                  boxTitle: "🏁 四、多元結尾寫法（5 種範例）",
+                  items: [
+                    {
+                      name: "1. 總結呼應",
+                      badge: "首尾相連",
+                      audio: "audio/u1/end-1.mp3",
+                      example: "不管是開心還是難過，這隻泰迪熊總是安靜地陪伴著我，它永遠是我心目中第一名的寶貝玩具！",
+                      tip: "秘訣：再次呼應第一段的主角，肯定它在你心中第一名的地位。"
+                    },
+                    {
+                      name: "2. 期待未來",
+                      badge: "充滿希望",
+                      audio: "audio/u1/end-2.mp3",
+                      example: "明天週末，我已經想好用積木蓋一座海底龍宮，迫不及待想再和它一起完成新挑戰了！",
+                      tip: "秘訣：寫出下一次你打算怎麼跟它玩、挑戰什麼新目標！"
+                    },
+                    {
+                      name: "3. 情感抒發",
+                      badge: "溫暖感人",
+                      audio: "audio/u1/end-3.mp3",
+                      example: "雖然隨著我慢慢長大，玩具越來越多，但這臺小小遙控車帶給我的快樂與回憶，永遠都不會褪色。",
+                      tip: "秘訣：用「雖然……但……」寫出時間流逝也改變不了的珍貴回憶。"
+                    },
+                    {
+                      name: "4. 畫面定格",
+                      badge: "像拍張照片",
+                      audio: "audio/u1/end-4.mp3",
+                      example: "夜深了，我輕輕幫毛絨小熊蓋上小被子，看著它微笑的模樣，我安心地閉上眼睛，準備進入甜美的夢鄉。",
+                      tip: "秘訣：停在一個溫馨或快樂的動作瞬間，讓讀者在腦海裡留下美麗畫面。"
+                    },
+                    {
+                      name: "5. 讚嘆法",
+                      badge: "寫出收穫",
+                      audio: "audio/u1/end-5.mp3",
+                      example: "魔術方塊真是太神奇了！它不僅讓我的雙手變得更靈巧，還教會我遇到困難時要耐心思考、不輕易放棄！",
+                      tip: "秘訣：先讚嘆玩具真棒，再用「不僅……還教會我……」寫出你的成長收穫！"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              type: "reveal",
+              heading: "🧠 課堂搶答挑戰：猜猜看這是哪一招？（點擊揭曉）",
+              items: [
+                {
+                  question: "挑戰 1：「唰唰唰！」手指輕輕一撥，六種顏色飛快轉動——請問這是哪一種開頭寫法？",
+                  answer: "答案是【聲音法】（搭配動作）！先用「唰唰唰！」的清脆聲響抓住讀者的耳朵。"
+                },
+                {
+                  question: "挑戰 2：「你猜猜看，誰一秒前還是藍色大卡車，下一秒就變成威風機器人？」——這是哪一種開頭？",
+                  answer: "答案是【提問法】！先賣關子讓大家猜，再隆重介紹「極光戰士」出場。"
+                },
+                {
+                  question: "挑戰 3：「下次放假，我要和弟弟設計更刺激的障礙賽道，跟閃電號一起破紀錄！」——這是哪一種結尾？",
+                  answer: "答案是【期待未來法】！寫出下一次的新計畫，讓文章充滿活力地收尾。"
+                }
+              ]
+            }
+          ]
+        },
+
+        {
+          id: "station-3",
+          num: "3",
+          shortTitle: "詞彙與練句",
+          title: "第三站：詞彙百寶箱 ＆ 句子擴寫魔法階梯",
+          tag: "🪄 語詞升級",
+          theme: "theme-yellow",
+          tape: "washi-tape--green",
+          blocks: [
+            {
+              type: "vocab-palette",
+              heading: "💎 五、詞彙百寶箱（點擊好詞聽女老師發音＋收入下方靈感籃！）",
+              categories: [
+                {
+                  title: "🎨 外觀與觸感篇",
+                  bg: "#cdeeff",
+                  words: ["五彩繽紛", "亮晶晶", "毛茸茸", "軟綿綿", "小巧玲瓏", "栩栩如生"]
+                },
+                {
+                  title: "🎮 玩法與動作篇",
+                  bg: "#ffd9e4",
+                  words: ["愛不釋手", "聚精會神", "手忙腳亂", "靈活自如", "千變萬化", "大顯身手"]
+                },
+                {
+                  title: "💖 情感與回憶篇",
+                  bg: "#ccf7e2",
+                  words: ["形影不離", "如獲至寶", "心花怒放", "津津有味", "念念不忘", "愛護珍惜"]
+                },
+                {
+                  title: "⏱️ 時序連接詞（戒掉「然後」病！）",
+                  bg: "#e7dbff",
+                  words: ["一開始", "接著", "沒想到", "有一次", "冷靜之後", "最後終於"]
+                }
+              ]
+            },
+            {
+              type: "sentence-ladder",
+              heading: "🚀 六、句子練功房：點按鈕看短句如何「長出細節」變滿級句！",
+              exercises: [
+                {
+                  title: "【練習 1】描寫玩具的外觀與細節（熊娃娃）",
+                  steps: [
+                    {
+                      label: "① 普通骨架句",
+                      audio: "audio/u1/ladder-0-0.mp3",
+                      note: "只有「可愛、舒服」，但讀者看不出它長什麼樣子。",
+                      html: "我的熊娃娃很可愛，摸起來很舒服。",
+                      plain: "我的熊娃娃很可愛，摸起來很舒服。"
+                    },
+                    {
+                      label: "② 加上五官與配色",
+                      audio: "audio/u1/ladder-0-1.mp3",
+                      note: "升級第 1 步：用「黑珍珠」形容眼睛，並寫出脖子上的紅色蝴蝶結！",
+                      html: "我的泰迪熊有著<mark>一雙像黑珍珠般閃亮的圓眼睛</mark>，<mark>脖子繫著紅色蝴蝶結</mark>，摸起來很舒服。",
+                      plain: "我的泰迪熊有著一雙像黑珍珠般閃亮的圓眼睛，脖子繫著紅色蝴蝶結，摸起來很舒服。"
+                    },
+                    {
+                      label: "③ 滿級句：觸感＋溫暖比喻",
+                      audio: "audio/u1/ladder-0-2.mp3",
+                      note: "講義滿級示範：把「很舒服」升級成「軟綿綿的，就像抱著一朵溫暖的雲」！",
+                      html: "我的泰迪熊有著<mark>一雙像黑珍珠般閃亮的圓眼睛</mark>，<mark>脖子繫著紅色蝴蝶結</mark>，抱在懷裡<mark>軟綿綿的，就像抱著一朵溫暖的雲</mark>。",
+                      plain: "我的泰迪熊有著一雙像黑珍珠般閃亮的圓眼睛，脖子繫著紅色蝴蝶結，抱在懷裡軟綿綿的，就像抱著一朵溫暖的雲。"
+                    }
+                  ]
+                },
+                {
+                  title: "【練習 2】描寫玩耍時的專注與樂趣（拼積木）",
+                  steps: [
+                    {
+                      label: "① 普通骨架句",
+                      audio: "audio/u1/ladder-1-0.mp3",
+                      note: "只寫「很喜歡玩、很好玩」，缺少動作畫面。",
+                      html: "我每天都很喜歡玩積木，覺得很好玩。",
+                      plain: "我每天都很喜歡玩積木，覺得很好玩。"
+                    },
+                    {
+                      label: "② 加上地點與專注神情",
+                      audio: "audio/u1/ladder-1-1.mp3",
+                      note: "升級第 1 步：寫出坐在哪裡玩，並放進百寶箱成語「聚精會神」！",
+                      html: "每當我<mark>坐到地毯上拼積木</mark>，就會<mark>聚精會神地投入其中</mark>。",
+                      plain: "每當我坐到地毯上拼積木，就會聚精會神地投入其中。"
+                    },
+                    {
+                      label: "③ 滿級句：雙手比喻＋作品成果",
+                      audio: "audio/u1/ladder-1-2.mp3",
+                      note: "講義滿級示範：雙手像魔法師飛快組合，還寫出「氣派的城堡」成果！",
+                      html: "每當我坐到地毯上拼積木，就會<mark>聚精會神地投入其中</mark>，<mark>雙手像魔法師一樣飛快組合</mark>，不一會兒就<mark>蓋出了一座氣派的城堡</mark>！",
+                      plain: "每當我坐到地毯上拼積木，就會聚精會神地投入其中，雙手像魔法師一樣飛快組合，不一會兒就蓋出了一座氣派的城堡！"
+                    }
+                  ]
+                },
+                {
+                  title: "【加碼練習 3】描寫操作玩具的聲音與動態（遙控賽車）",
+                  steps: [
+                    {
+                      label: "① 普通骨架句",
+                      audio: "audio/u1/ladder-2-0.mp3",
+                      note: "只說車子跑很快，沒有聲音也沒有畫面。",
+                      html: "我按下開關，遙控車跑得很快。",
+                      plain: "我按下開關，遙控車跑得很快。"
+                    },
+                    {
+                      label: "② 加上動作形容與擬聲詞",
+                      audio: "audio/u1/ladder-2-1.mp3",
+                      note: "升級第 1 步：加上「小心翼翼」和「咻」一聲的速度感！",
+                      html: "我<mark>小心翼翼地</mark>按下遙控器的開關，紅色的越野車<mark>「咻」地一聲衝過客廳</mark>。",
+                      plain: "我小心翼翼地按下遙控器的開關，紅色的越野車「咻」地一聲衝過客廳。"
+                    },
+                    {
+                      label: "③ 滿級句：過彎特技＋閃亮車燈",
+                      audio: "audio/u1/ladder-2-2.mp3",
+                      note: "滿級示範：補上過彎動作與亮晶晶的車頭燈，威風凜凜！",
+                      html: "我<mark>小心翼翼地</mark>按下遙控器的開關，看著紅色的越野車<mark>「咻」地一聲衝過客廳、靈活地轉過大彎</mark>，車頭兩盞小燈<mark>亮晶晶地閃爍，看起來威風凜凜</mark>！",
+                      plain: "我小心翼翼地按下遙控器的開關，看著紅色的越野車「咻」地一聲衝過客廳、靈活地轉過大彎，車頭兩盞小燈亮晶晶地閃爍，看起來威風凜凜！"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+
+        {
+          id: "station-4",
+          num: "4",
+          shortTitle: "五篇範文",
+          title: "第四站：五篇多元範文透視賞析台",
+          tag: "📖 女老師朗讀賞析",
+          theme: "theme-mint",
+          tape: "washi-tape--pink",
+          blocks: [
+            {
+              type: "essay-tabs",
+              heading: "🌟 八、範文欣賞（點選上方 5 種玩具切換，按 🔊 聽女老師全篇台灣國語朗讀！）",
+              highlightTerms: [
+                "五彩繽紛", "亮晶晶", "毛茸茸", "軟綿綿", "小巧玲瓏", "愛不釋手",
+                "聚精會神", "手忙腳亂", "千變萬化", "威風凜凜", "圓滾滾",
+                "喀嚓！喀嚓！", "嘩啦", "咻", "唰唰唰",
+                "就像一座神奇的魔法寶箱", "像黑珍珠一樣閃亮", "就像抱著一朵溫暖的小雲朵",
+                "就像一位有禮貌的小紳士", "像翅膀一樣"
+              ],
+              essays: [
+                {
+                  id: "essay-1",
+                  audio: "audio/u1/essay-1.mp3",
+                  tabLabel: "① 魔法積木箱",
+                  title: "範文一：我的魔法積木箱（385 字）",
+                  openingType: "開頭：聲音法（「喀嚓！喀嚓！」）",
+                  storyHighlight: "小故事：蓋三層消防局倒塌 → 冷靜檢查重蓋成功",
+                  endingType: "結尾：比喻＋期待未來（蓋宇宙太空船）",
+                  paragraphs: [
+                    {
+                      role: "第 1 段｜隆重介紹（聲音開場＋舅舅送的新年禮物）",
+                      text: "「喀嚓！喀嚓！」每當書房裡傳來清脆的拼接聲，就知道我又在和最愛的樂高積木展開奇幻冒險囉！這盒積木是今年過年時，舅舅送我的新年禮物，也是我最珍貴的寶貝。"
+                    },
+                    {
+                      role: "第 2 段｜外觀大特寫（收納箱 → 形狀零件 → 觸感與小圓點機關）",
+                      text: "打開藍色的收納箱，裡面裝滿了五彩繽紛的小零件，有像磚頭一樣的長方形、圓滾滾的小輪子，還有許多表情逗趣的小人偶。它們摸起來滑滑的，每一塊都有精巧的小圓點，只要輕輕一壓，就能緊緊扣在一起，真是千變萬化。"
+                    },
+                    {
+                      role: "第 3 段｜快樂時光與故事（消防局「嘩啦」倒塌 → 不放棄完成挑戰）",
+                      text: "每個週末下午，我都喜歡坐在地毯上，聚精會神地拼出自己想像的世界。記得有一次，我挑戰蓋一座三層樓的消防局，卻因為底層沒有對齊，整棟大樓「嘩啦」一聲倒了下來。我原本氣得想放棄，但冷靜之後，我重新檢查步驟，終於在傍晚完成了！看著氣派的消防局和紅色消防車，我開心得跳了起來。"
+                    },
+                    {
+                      role: "第 4 段｜珍藏的心意（學會耐心＋期待下次蓋太空船）",
+                      text: "對我來說，樂高積木就像一座神奇的魔法寶箱。它不僅讓我度過許多快樂的時光，還教會我做事要有耐心。下次週末，我已經計畫好要蓋一艘宇宙太空船，準備和我的積木一起飛向太空！"
+                    }
+                  ]
+                },
+                {
+                  id: "essay-2",
+                  audio: "audio/u1/essay-2.mp3",
+                  tabLabel: "② 小熊布丁",
+                  title: "範文二：陪我長大的小熊布丁（378 字）",
+                  openingType: "開頭：破題法（幼稚園畢業禮物）",
+                  storyHighlight: "小故事：開心分享、考不好把臉埋進肚子訴說煩惱",
+                  endingType: "結尾：畫面定格＋情感呼應（蓋小被子安心入睡）",
+                  paragraphs: [
+                    {
+                      role: "第 1 段｜隆重介紹（名字「布丁」＋媽媽送的大班畢業禮物）",
+                      text: "我的房間裡有各式各樣的玩具，但最讓我愛不釋手的，是那隻每天陪我睡覺的焦糖色泰迪熊，我幫它取了一個可愛的名字叫「布丁」。它是我讀幼稚園大班時，媽媽送我的畢業禮物。"
+                    },
+                    {
+                      role: "第 2 段｜外觀大特寫（圓滾滾 → 黑珍珠眼睛 → 軟綿綿雲朵觸感 → 格紋蝴蝶結）",
+                      text: "布丁長得圓滾滾的，有一對像黑珍珠一樣閃亮的圓眼睛，和一個咖啡色的小鼻子。它的毛摸起來毛茸茸、軟綿綿的，抱在懷裡就像抱著一朵溫暖的小雲朵。最特別的是，它脖子上還繫著一條格紋蝴蝶結，看起來就像一位有禮貌的小紳士。"
+                    },
+                    {
+                      role: "第 3 段｜快樂時光與故事（最忠實的聽眾：分享開心、安慰低落心情）",
+                      text: "布丁不只是我的玩具，更是我最忠實的聽眾。每次我在學校發生開心的事，回家第一件事就是抱著它分享；如果考試沒考好、心情低落時，我會把臉埋進它軟綿綿的肚子裡，偷偷告訴它我的煩惱。奇怪的是，只要緊緊抱著布丁，心裡的不安就會慢慢消失。"
+                    },
+                    {
+                      role: "第 4 段｜珍藏的心意（幫布丁蓋被子定格＋永遠的好朋友）",
+                      text: "夜深了，我輕輕幫布丁蓋上小被子，看著它微笑的模樣，我覺得好安心。雖然它的毛已經因為常常擁抱而有點舊舊的，但在我心裡，它永遠是全世界最溫暖的好朋友。"
+                    }
+                  ]
+                },
+                {
+                  id: "essay-3",
+                  audio: "audio/u1/essay-3.mp3",
+                  tabLabel: "③ 閃電賽車",
+                  title: "範文三：客廳裡的閃電賽車（375 字）",
+                  openingType: "開頭：動作＋聲音法（按下開關「咻」衝過客廳）",
+                  storyHighlight: "小故事：自製拖鞋抱枕賽道 → 撞進沙發底拿衣架救援",
+                  endingType: "結尾：愛護行動＋感謝呼應（擦輪胎收進盒子）",
+                  paragraphs: [
+                    {
+                      role: "第 1 段｜隆重介紹（帥氣過彎開場＋跑步比賽獎狀獎勵）",
+                      text: "我小心翼翼地按下遙控器的開關，看著紅色的越野車「咻」地一聲衝過客廳，靈活地轉過大彎，這就是我最喜歡的玩具——「閃電號」遙控車！它是去年我參加跑步比賽拿到獎狀後，爸爸送我的獎勵。"
+                    },
+                    {
+                      role: "第 2 段｜外觀大特寫（鮮紅車身閃電貼紙 → 厚黑輪胎爬書本 → 加速閃燈）",
+                      text: "閃電號有著流線型的鮮紅車身，上面貼著帥氣的黃色閃電貼紙。它有四個又大又厚、刻滿紋路的黑色輪胎，就算地板上放著厚厚的書本，它也能輕鬆爬過去。最酷的是，只要按下加速鍵，車頭的兩盞小燈就會亮晶晶地閃爍，看起來威風凜凜。"
+                    },
+                    {
+                      role: "第 3 段｜快樂時光與故事（排超級賽道比賽 → 卡進沙發底手忙腳亂救車）",
+                      text: "放假的時候，我最喜歡和弟弟在客廳用拖鞋和抱枕排出一條「超級賽道」。我們輪流操控遙控器，比賽誰最快繞完三圈不撞牆。有一次，閃電號衝得太快，不小心一頭撞進沙發底下卡住了，我和弟弟手忙腳亂地趴在地上拿衣架才把它「救」出來，兩人笑得東倒西歪。"
+                    },
+                    {
+                      role: "第 4 段｜珍藏的心意（擦乾淨輪胎收好＋真誠道謝）",
+                      text: "閃電號為我的假日帶來了無數歡笑聲。每次玩完，我都會把它的輪胎擦乾淨、乖乖收進盒子裡。謝謝你，我最帥氣的閃電賽車！"
+                    }
+                  ]
+                },
+                {
+                  id: "essay-4",
+                  audio: "audio/u1/essay-4.mp3",
+                  tabLabel: "④ 無敵變形金剛",
+                  title: "範文四：無敵變形金剛（382 字）",
+                  openingType: "開頭：提問法（大卡車一秒變機器人）",
+                  storyHighlight: "小故事：剛買時卡住滿頭大汗 → 看說明書苦練成變形秀",
+                  endingType: "結尾：讚嘆＋成長體悟（存零用錢與用心練習的快樂）",
+                  paragraphs: [
+                    {
+                      role: "第 1 段｜隆重介紹（提問賣關子＋存半年零用錢自己買下）",
+                      text: "你猜猜看，誰一秒前還是一臺帥氣的藍色大卡車，下一秒就變成了威風凜凜的機器人呢？沒錯，這就是我最寶貝的玩具——「極光戰士」變形機器人！它是我存了整整半年的零用錢，自己挑選買回家的。"
+                    },
+                    {
+                      role: "第 2 段｜外觀大特寫（藍銀盔甲 → 翅膀肩甲 → 十幾個旋轉折疊小關節）",
+                      text: "極光戰士身穿藍銀相間的閃亮盔甲，肩膀上有兩片像翅膀一樣的裝甲，雙手還可以靈活轉動。它的身上藏著十幾個小關節，只要按照順序折疊、旋轉，就能在短短一分鐘內從機器人變形成大卡車，每次變形都讓我覺得既神奇又有成就感。"
+                    },
+                    {
+                      role: "第 3 段｜快樂時光與故事（步驟複雜卡住 → 耐著性子練習到閉眼都能成功）",
+                      text: "剛買回來時，我覺得變形步驟好複雜，常常轉到一半就卡住，急得滿頭大汗。後來，我耐著性子一步一步對照說明書練習，終於練到閉著眼睛都能變形成功！現在，好朋友來家裡作客時，我總會驕傲地表演變形秀，大家看了都忍不住拍手叫好。"
+                    },
+                    {
+                      role: "第 4 段｜珍藏的心意（讚嘆收穫＋承諾好好珍惜）",
+                      text: "極光戰士真是太棒了！它不僅是我課餘時間最棒的玩伴，還讓我體會到「存錢買下心愛禮物」和「用心練習就一定做得到」的快樂，我一定會好好珍惜它。"
+                    }
+                  ]
+                },
+                {
+                  id: "essay-5",
+                  audio: "audio/u1/essay-5.mp3",
+                  tabLabel: "⑤ 指尖魔術方塊",
+                  title: "範文五：指尖上的魔術方塊（372 字）",
+                  openingType: "開頭：對比破題法（沒有炫麗聲光卻最耐玩）",
+                  storyHighlight: "小故事：只能拼好一面好挫折 → 看影片記口訣兩週解開",
+                  endingType: "結尾：讚嘆＋挑戰新目標（朝一分鐘內解完邁進）",
+                  paragraphs: [
+                    {
+                      role: "第 1 段｜隆重介紹（書桌正中央＋寫完功課最愛轉動的寶貝）",
+                      text: "在我的書桌正中央，整齊地擺著一顆三乘三的魔術方塊。它不像電動玩具會發出炫麗的聲光，卻是我每天寫完功課後，最喜歡拿在手裡轉動的寶貝玩具。"
+                    },
+                    {
+                      role: "第 2 段｜外觀大特寫（小巧玲瓏六色 → 滑順手感與「唰唰唰」聲響）",
+                      text: "這顆魔術方塊小巧玲瓏，六個面分別是紅、橘、黃、綠、藍、白六種鮮豔的顏色。它轉起來非常滑順，手指輕輕一撥就會發出「唰唰唰」的清脆聲響。只要隨手轉個幾圈，六個顏色就會交錯在一起，變成一道等著我去解開的彩色謎題。"
+                    },
+                    {
+                      role: "第 3 段｜快樂時光與故事（拼不好五面的挫折 → 爸爸陪練兩週奇蹟歸位）",
+                      text: "還記得剛開始學轉魔術方塊時，我怎麼轉都只能拼好一面，其他五面總是亂七八糟，讓我好挫折。後來，爸爸陪我一起上網看教學影片，我把口訣記在心裡，每天晚上練習十分鐘。終於在兩個星期後的晚上，六個顏色奇蹟似地全部歸位了！那一刻，我興奮得大叫一聲，全家人都為我歡呼。"
+                    },
+                    {
+                      role: "第 4 段｜珍藏的心意（讚嘆學會冷靜思考＋邁向一分鐘新目標）",
+                      text: "魔術方塊真是太神奇了！它不只讓我的雙手變得更靈活，還讓我學會遇到困難要冷靜思考。現在我正朝著「一分鐘內解完」的新目標邁進呢！"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+
+        {
+          id: "station-5",
+          num: "5",
+          shortTitle: "叮嚀與試寫",
+          title: "第五站：老師的叮嚀 ＆ 寫作實戰診斷艙",
+          tag: "✍️ 動筆大顯身手",
+          theme: "theme-lavender",
+          tape: "washi-tape--yellow",
+          blocks: [
+            {
+              type: "guardrails",
+              heading: "👩‍🏫 七、老師的叮嚀（動筆前再檢查這 3 件事！）",
+              items: [
+                {
+                  icon: "🧭",
+                  title: "外觀描寫要有順序",
+                  desc: "可以「從上到下」或「從整體到細節」介紹玩具的顏色、形狀、材質和特別機關，讓沒看過的人也能在腦中畫出來。"
+                },
+                {
+                  icon: "📖",
+                  title: "寫出專屬的小故事",
+                  desc: "除了介紹怎麼玩，記得加入一件難忘的事件（例如：修好玩具、和朋友比賽、傷心時它的陪伴），文章會更動人。"
+                },
+                {
+                  icon: "🌈",
+                  title: "融入五官感受",
+                  desc: "寫出眼睛看到的色彩、耳朵聽到的音效、雙手摸到的觸感，讓你的玩具彷彿活了起來！"
+                }
+              ]
+            },
+            {
+              type: "writing-workbench",
+              heading: "🛠️ 中年級四段式寫作試寫 ＆ 自我診斷艙（自動存於本機瀏覽器）",
+              fields: [
+                {
+                  id: "p1",
+                  label: "第 1 段：隆重介紹（玩具名稱與來歷）",
+                  hint: "試試看用「破題法、聲音法、提問法」開場，寫出誰送的或怎麼來的（建議 45～70 字）。",
+                  placeholder: "例如：「喀嚓！喀嚓！」在我的玩具箱裡，我最寶貝的是……"
+                },
+                {
+                  id: "p2",
+                  label: "第 2 段：外觀大特寫（顏色、形狀、觸感與機關）",
+                  hint: "從整體到細節，加上「摸起來……」或「就像……」的比喻（建議 80～110 字）。",
+                  placeholder: "例如：它有著亮晶晶的……摸起來……最特別的是……"
+                },
+                {
+                  id: "p3",
+                  label: "第 3 段：我們的快樂時光（平常玩法＋一次難忘小故事）",
+                  hint: "★ 全文主力段！用「有一次……沒想到……最後終於……」寫出精彩過程（建議 140～190 字）。",
+                  placeholder: "例如：每個週末我都會……記得有一次……"
+                },
+                {
+                  id: "p4",
+                  label: "第 4 段：珍藏的心意（情感、收穫與承諾）",
+                  hint: "這個玩具帶給你什麼溫暖或成長？你會怎麼愛護它？（建議 45～70 字）。",
+                  placeholder: "例如：它不只是一個玩具，更是……我一定要好好珍惜它！"
+                }
+              ]
+            },
+            {
+              type: "prompt-box",
+              label: "🤖 課後親師共學：一鍵複製「AI 寫作引導小教練」提示詞（不代寫，只提問引導！）",
+              linkLabel: "前往同步 Padlet 寫作牆 ↗",
+              linkUrl: "https://padlet.com/nehsptsp/115-s026oup8gfzkjbibkdt5",
+              promptText: "請扮演溫暖有耐心的「國小三年級國語寫作輔導老師」。孩子正在寫《我最愛的玩具》四段式記敘文。\n請遵守以下原則：\n1. 絕對不要直接幫孩子重寫整篇作文，請保留孩子原本的童真語氣。\n2. 先具體稱讚草稿中寫得最有畫面的 2 個亮點（例如五感描寫或真實心情）。\n3. 檢查是否有「然後病」（重複太多「然後」）、超過 45 字未斷句的長句，或第 3 段缺少「一次難忘小故事」。\n4. 用三年級聽得懂的口吻提出 2 個具體小問題，引導孩子自己把外觀觸感或故事細節補上去。\n\n【以下是孩子的草稿（不含真實姓名個資）】：\n（請在此貼上上方複製的草稿文字）"
+            }
+          ]
+        }
+      ]
+    };
+
+
+    /* ==========================================================================
+       ⚙️ 渲染與互動引擎（v2 升級：支援 Gemini 雙聲台灣國語 MP3 播放 ＋ TTS 備援）
+       ========================================================================== */
+    const esc = (str) =>
+      String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    function announce(msg) {
+      const el = document.getElementById("liveAnnouncer");
+      if (!el) return;
+      el.textContent = "";
+      setTimeout(() => { el.textContent = msg; }, 40);
+    }
+
+    function renderMascotSVG() {
+      const code = DECK_DATA.meta.unitCode || "u1";
+      if (code === "u2") {
+        return `
+          <svg class="hero-mascot" viewBox="0 0 180 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="動物村粉紅小兔與超級大紅蘿蔔插圖">
+            <path d="M 90 22 C 74 4 62 18 76 38 M 90 22 C 90 2 104 4 98 36 M 90 22 C 110 8 120 22 102 40" fill="#4cd98b" stroke="#161829" stroke-width="3" stroke-linecap="round"/>
+            <polygon points="90,152 54,54 126,54" fill="#ff8c42" stroke="#161829" stroke-width="3.5" stroke-linejoin="round"/>
+            <line x1="72" y1="76" x2="94" y2="76" stroke="#161829" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="86" y1="100" x2="108" y2="100" stroke="#161829" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="44" cy="122" r="24" fill="#ffb8d1" stroke="#161829" stroke-width="3"/>
+            <ellipse cx="35" cy="90" rx="7" ry="18" fill="#ffb8d1" stroke="#161829" stroke-width="2.8"/>
+            <ellipse cx="53" cy="90" rx="7" ry="18" fill="#ffb8d1" stroke="#161829" stroke-width="2.8"/>
+            <circle cx="37" cy="119" r="3.2" fill="#161829"/>
+            <circle cx="51" cy="119" r="3.2" fill="#161829"/>
+          </svg>
+        `;
+      }
+      if (code === "u3") {
+        return `
+          <svg class="hero-mascot" viewBox="0 0 180 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="陽光森林與蝴蝶大自然插圖">
+            <circle cx="136" cy="36" r="22" fill="#ffd166" stroke="#161829" stroke-width="3"/>
+            <polygon points="72,34 26,118 118,118" fill="#7be0ad" stroke="#161829" stroke-width="3.5" stroke-linejoin="round"/>
+            <rect x="62" y="118" width="20" height="32" rx="4" fill="#b07d56" stroke="#161829" stroke-width="3"/>
+            <circle cx="130" cy="108" r="14" fill="#ff9ebb" stroke="#161829" stroke-width="2.5"/>
+            <circle cx="148" cy="108" r="14" fill="#ff9ebb" stroke="#161829" stroke-width="2.5"/>
+            <line x1="139" y1="94" x2="139" y2="124" stroke="#161829" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+      if (code === "u4") {
+        return `
+          <svg class="hero-mascot" viewBox="0 0 180 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="被咬一口的月亮餅乾與好奇星星童詩插圖">
+            <circle cx="86" cy="86" r="54" fill="#ffe066" stroke="#161829" stroke-width="3.5"/>
+            <circle cx="128" cy="70" r="22" fill="#262d4a" stroke="#161829" stroke-width="3"/>
+            <circle cx="122" cy="92" r="16" fill="#262d4a" stroke="#161829" stroke-width="3"/>
+            <circle cx="66" cy="74" r="4.5" fill="#161829"/>
+            <path d="M 64 94 Q 74 103 84 94" fill="none" stroke="#161829" stroke-width="3.2" stroke-linecap="round"/>
+            <polygon points="148,28 153,40 166,40 155,48 159,60 148,52 137,60 141,48 130,40 143,40" fill="#ffd9e4" stroke="#161829" stroke-width="2.2"/>
+          </svg>
+        `;
+      }
+      return `
+        <svg class="hero-mascot" viewBox="0 0 180 170" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="玩具箱裡的可愛機器人與積木插圖">
+          <rect x="24" y="122" width="132" height="36" rx="10" fill="#ffd9e4" stroke="#161829" stroke-width="3.2"/>
+          <text x="90" y="146" text-anchor="middle" font-size="14" font-weight="900" fill="#161829">MY FAVORITE!</text>
+          <rect x="42" y="30" width="96" height="82" rx="22" fill="#cdeeff" stroke="#161829" stroke-width="3.5"/>
+        </svg>
+      `;
+    }
+
+    function highlightEssayText(text, terms) {
+      let safe = esc(text);
+      const sorted = [...(terms || [])].sort((a, b) => b.length - a.length);
+      for (const term of sorted) {
+        if (!term) continue;
+        const escapedTerm = esc(term).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        safe = safe.replace(new RegExp(escapedTerm, "g"), `<span class="hl-word">${esc(term)}</span>`);
+      }
+      return safe;
+    }
+
+    function renderBlock(block, stationIdx, blockIdx) {
+      if (block.type === "abc-grid") {
+        return `
+          <div>
+            ${block.heading ? `<h3 class="block-heading">${esc(block.heading)}</h3>` : ""}
+            <div class="abc-grid">
+              ${block.items.map((item) => `
+                <article class="mini-card">
+                  <div class="mini-card-head">
+                    <span class="shape-badge" style="background:${esc(item.badgeBg || "#fff2b2")}">${esc(item.badge)}</span>
+                    <h4>${esc(item.title)}</h4>
+                  </div>
+                  <p>${esc(item.text)}</p>
+                </article>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (block.type === "steps") {
+        return `
+          <div>
+            ${block.heading ? `<h3 class="block-heading">${esc(block.heading)}</h3>` : ""}
+            <div class="steps-grid">
+              ${block.steps.map((s) => `
+                <article class="step-card">
+                  <div class="step-card-top">
+                    <div class="step-circle" aria-hidden="true">${esc(s.num)}</div>
+                    ${s.ratio ? `<span class="step-ratio-pill">${esc(s.ratio)}</span>` : ""}
+                  </div>
+                  <h4>${esc(s.title)}</h4>
+                  <p class="step-prompt-q">${esc(s.desc)}</p>
+                  ${s.example ? `<div class="step-example-box">${esc(s.example)}</div>` : ""}
+                </article>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (block.type === "gallery") {
+        return `
+          <div>
+            ${block.heading ? `<h3 class="block-heading">${esc(block.heading)}</h3>` : ""}
+            <div class="gallery-grid">
+              ${block.items.map((g, gi) => {
+                const gid = `gal-${stationIdx}-${blockIdx}-${gi}`;
+                return `
+                  <button type="button" class="gallery-card" data-gallery-id="${gid}">
+                    <div class="gallery-thumb">
+                      ${g.imgSrc ? `<img src="${esc(g.imgSrc)}" alt="${esc(g.title)}" />` : (g.svgHtml || "")}
+                    </div>
+                    <div class="gallery-caption">
+                      <span>${esc(g.title)}</span>
+                      <span class="shape-badge" style="background:#fff2b2">${esc(g.caption || "放大 🔍")}</span>
+                    </div>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (block.type === "technique-accordions") {
+        return `
+          <div>
+            ${block.heading ? `<h3 class="block-heading">${esc(block.heading)}</h3>` : ""}
+            <div class="technique-columns">
+              ${block.columns.map((col) => `
+                <div class="accordion-box" id="${esc(col.id)}" aria-label="${esc(col.boxTitle)}">
+                  <div class="block-heading-row">
+                    <strong style="font-size:var(--fs-h3);font-weight:900;">${esc(col.boxTitle)}</strong>
+                    <button type="button" class="btn-tactile btn-tactile--white btn-toggle-all-details" data-acc-target="${esc(col.id)}" aria-expanded="false">
+                      展開全部
+                    </button>
+                  </div>
+                  ${col.items.map((it, idx) => `
+                    <details class="accordion-item" ${idx === 0 ? "open" : ""}>
+                      <summary>
+                        <span>${esc(it.name)}</span>
+                        <span class="shape-badge" style="background:#cdeeff;margin-left:auto;">${esc(it.badge)}</span>
+                      </summary>
+                      <div class="accordion-body">
+                        <p class="accordion-example">${esc(it.example)}</p>
+                        <p class="accordion-tip">💡 ${esc(it.tip)}</p>
+                        <div>
+                          <button
+                            type="button"
+                            class="btn-tactile btn-tactile--blue btn-speak"
+                            data-audio="${esc(it.audio || "")}"
+                            data-speak="${esc(it.example)}"
+                            aria-label="朗讀 ${esc(it.name)} 範例"
+                          >🔊 男老師朗讀</button>
+                        </div>
+                      </div>
+                    </details>
+                  `).join("")}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (block.type === "reveal") {
+        return `
+          <div>
+            ${block.heading ? `<h3 class="block-heading">${esc(block.heading)}</h3>` : ""}
+            <div class="reveal-grid">
+              ${block.items.map((item, ri) => {
+                const rid = `reveal-${stationIdx}-${blockIdx}-${ri}`;
+                return `
+                  <article class="reveal-card">
+                    <p class="reveal-q">${esc(item.question)}</p>
+                    <button type="button" class="btn-tactile btn-reveal-toggle" aria-expanded="false" aria-controls="${rid}">
+                      👀 點擊揭曉答案
+                    </button>
+                    <div class="reveal-a" id="${rid}" hidden>${esc(item.answer)}</div>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (block.type === "vocab-palette") {
+        return `
+          <div>
+            ${block.heading ? `<h3 class="block-heading">${esc(block.heading)}</h3>` : ""}
+            <div class="vocab-categories">
+              ${block.categories.map((cat, cIdx) => `
+                <article class="vocab-cat-card">
+                  <h4 class="vocab-cat-title">
+                    <span class="shape-badge" style="background:${esc(cat.bg)}">${esc(cat.title)}</span>
+                  </h4>
+                  <div class="vocab-chips">
+                    ${cat.words.map((w, wIdx) => `
+                      <button
+                        type="button"
+                        class="vocab-chip"
+                        data-vocab-word="${esc(w)}"
+                        data-audio="${esc(`${DECK_DATA.meta.audioBase}/vocab-${cIdx}-${wIdx}.mp3`)}"
+                        aria-pressed="false"
+                      >
+                        <span>＋</span>
+                        <span>${esc(w)}</span>
+                      </button>
+                    `).join("")}
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+            <div class="vocab-basket">
+              <div class="vocab-basket-list" id="vocabBasketList">
+                <span>🧺 我的好詞靈感籃（點上方語詞聽發音＋收集）：尚未選取語詞</span>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn-tactile" id="btnCopyBasket">📋 複製好詞</button>
+                <button type="button" class="btn-tactile btn-tactile--white" id="btnClearBasket">清空</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (block.type === "sentence-ladder") {
+        return `
+          <div>
+            ${block.heading ? `<h3 class="block-heading">${esc(block.heading)}</h3>` : ""}
+            <div class="ladder-list">
+              ${block.exercises.map((ex, exIdx) => {
+                const lastIdx = ex.steps.length - 1;
+                const initStep = ex.steps[0];
+                return `
+                  <article class="ladder-card" data-ladder-card="${stationIdx}-${blockIdx}-${exIdx}">
+                    <h4 class="ladder-title">${esc(ex.title)}</h4>
+                    <div class="ladder-steps-bar" role="group" aria-label="${esc(ex.title)} 擴寫階梯">
+                      ${ex.steps.map((st, stIdx) => `
+                        <button
+                          type="button"
+                          class="ladder-step-btn"
+                          data-ladder-step="${stIdx}"
+                          data-s="${stationIdx}"
+                          data-b="${blockIdx}"
+                          data-e="${exIdx}"
+                          aria-pressed="${stIdx === 0 ? "true" : "false"}"
+                        >
+                          ${esc(st.label)}${stIdx === lastIdx ? " 🌟" : ""}
+                        </button>
+                      `).join("")}
+                    </div>
+                    <div class="ladder-display">
+                      <p class="ladder-sentence" id="ladder-sent-${stationIdx}-${blockIdx}-${exIdx}">${initStep.html}</p>
+                      <div class="ladder-meta-bar">
+                        <span id="ladder-note-${stationIdx}-${blockIdx}-${exIdx}">💬 ${esc(initStep.note)}</span>
+                        <button
+                          type="button"
+                          class="btn-tactile btn-tactile--blue btn-speak"
+                          id="ladder-speak-${stationIdx}-${blockIdx}-${exIdx}"
+                          data-audio="${esc(initStep.audio || "")}"
+                          data-speak="${esc(initStep.plain)}"
+                        >🔊 男老師朗讀這句</button>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (block.type === "essay-tabs") {
+        return `
+          <div class="essay-tabs-wrapper show-structure show-highlights" id="essayTabsWrapper">
+            ${block.heading ? `<h3 class="block-heading">${esc(block.heading)}</h3>` : ""}
+            <div class="essay-toolbar">
+              <div class="essay-lenses">
+                <button type="button" class="btn-tactile" id="btnToggleStructure" aria-pressed="true">
+                  🏷️ 段落任務標籤：開
+                </button>
+                <button type="button" class="btn-tactile" id="btnToggleHighlights" aria-pressed="true">
+                  🖍️ 五感＆好詞螢光筆：開
+                </button>
+              </div>
+              <span style="font-size:var(--fs-small);font-weight:800;">💡 支援鍵盤 ← → 切換與 Ctrl+F 跨篇搜尋</span>
+            </div>
+
+            <div class="essay-tablist" role="tablist" focusgroup="tablist nomemory" aria-label="五篇多元角度範文切換">
+              ${block.essays.map((es, idx) => `
+                <button
+                  type="button"
+                  role="tab"
+                  class="essay-tab"
+                  id="tab-${esc(es.id)}"
+                  data-panel-id="panel-${esc(es.id)}"
+                  aria-selected="${idx === 0 ? "true" : "false"}"
+                  tabindex="${idx === 0 ? "0" : "-1"}"
+                  ${idx === 0 ? "focusgroupstart" : ""}
+                >${esc(es.tabLabel)}</button>
+              `).join("")}
+            </div>
+
+            <div class="essay-panels-host">
+              ${block.essays.map((es, idx) => {
+                const fullText = es.paragraphs.map((p) => p.text).join(" ");
+                return `
+                  <div
+                    role="tabpanel"
+                    class="essay-tabpanel"
+                    id="panel-${esc(es.id)}"
+                    aria-labelledby="tab-${esc(es.id)}"
+                    ${idx === 0 ? "" : 'hidden="until-found"'}
+                  >
+                    <article class="essay-panel-card">
+                      <div class="essay-panel-head">
+                        <h4 class="essay-panel-title">${esc(es.title)}</h4>
+                        <button
+                          type="button"
+                          class="btn-tactile btn-tactile--pink btn-speak"
+                          data-audio="${esc(es.audio || "")}"
+                          data-speak="${esc(fullText)}"
+                        >🔊 女老師全篇朗讀</button>
+                      </div>
+                      <div class="essay-anatomy-badges">
+                        <span class="anatomy-chip" style="background:#cdeeff;">🚀 ${esc(es.openingType)}</span>
+                        <span class="anatomy-chip" style="background:#ffd9e4;">📖 ${esc(es.storyHighlight)}</span>
+                        <span class="anatomy-chip" style="background:#ccf7e2;">🏁 ${esc(es.endingType)}</span>
+                      </div>
+                      <div class="essay-paragraphs">
+                        ${es.paragraphs.map((p) => `
+                          <div class="essay-para-row">
+                            <span class="para-role-tag">${esc(p.role)}</span>
+                            <p class="essay-para-text">${highlightEssayText(p.text, block.highlightTerms)}</p>
+                          </div>
+                        `).join("")}
+                      </div>
+                    </article>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (block.type === "guardrails") {
+        return `
+          <div>
+            ${block.heading ? `<h3 class="block-heading">${esc(block.heading)}</h3>` : ""}
+            <div class="guardrails-grid">
+              ${block.items.map((item) => `
+                <div class="guard-item">
+                  <span class="guard-icon" aria-hidden="true">${esc(item.icon)}</span>
+                  <div class="guard-desc">
+                    <strong style="display:block;margin-bottom:4px;">${esc(item.title)}</strong>
+                    <span>${esc(item.desc)}</span>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (block.type === "writing-workbench") {
+        return `
+          <div>
+            ${block.heading ? `<h3 class="block-heading">${esc(block.heading)}</h3>` : ""}
+            <div class="workbench-card">
+              <div class="punct-bar" role="group" aria-label="常用標點符號快捷輸入">
+                <strong style="font-size:var(--fs-small);">⌨️ 點一下插入標點或好詞：</strong>
+                <button type="button" class="punct-btn" data-insert-text="，">，</button>
+                <button type="button" class="punct-btn" data-insert-text="。">。</button>
+                <button type="button" class="punct-btn" data-insert-text="！">！</button>
+                <button type="button" class="punct-btn" data-insert-text="？">？</button>
+                <button type="button" class="punct-btn" data-insert-text="「」" data-cursor-back="1">「」</button>
+                <button type="button" class="btn-tactile btn-tactile--blue" id="btnInsertBasketWords">
+                  🧺 插入靈感籃好詞
+                </button>
+              </div>
+
+              <div class="draft-grid">
+                ${block.fields.map((f) => `
+                  <div class="draft-field">
+                    <label class="draft-label" for="draft-${esc(f.id)}">
+                      <span>${esc(f.label)}</span>
+                      <span class="shape-badge" style="background:#fff2b2" id="count-${esc(f.id)}">0 字</span>
+                    </label>
+                    <p class="draft-hint" id="hint-${esc(f.id)}">${esc(f.hint)}</p>
+                    <textarea
+                      class="draft-textarea"
+                      id="draft-${esc(f.id)}"
+                      data-draft-part="${esc(f.id)}"
+                      aria-describedby="hint-${esc(f.id)}"
+                      placeholder="${esc(f.placeholder)}"
+                    ></textarea>
+                  </div>
+                `).join("")}
+              </div>
+
+              <div class="diagnostics-grid">
+                <div class="diag-panel">
+                  <h4 class="diag-title">⚖️ 段落體重計（總字數：<span id="totalCharCount">0</span> 字）</h4>
+                  <div class="weight-bar" aria-hidden="true">
+                    <div class="weight-seg weight-seg--1" id="wSeg1" style="width:25%"></div>
+                    <div class="weight-seg weight-seg--2" id="wSeg2" style="width:25%"></div>
+                    <div class="weight-seg weight-seg--3" id="wSeg3" style="width:25%"></div>
+                    <div class="weight-seg weight-seg--4" id="wSeg4" style="width:25%"></div>
+                  </div>
+                  <p style="margin:0;font-size:var(--fs-small);font-weight:800;" id="weightFeedback">
+                    動筆寫寫看！第 3 段「快樂時光與小故事」建議占全文 40%～55% 最精彩喔！
+                  </p>
+                </div>
+
+                <div class="diag-panel">
+                  <h4 class="diag-title">🩺 句子呼吸 ＆「然後病」小醫生</h4>
+                  <p style="margin:0;font-size:var(--fs-small);font-weight:800;" id="breathFeedback">
+                    ✅ 目前沒有超過 45 字忘記換氣的超長句，也沒有重複太多「然後」！
+                  </p>
+                </div>
+
+                <div class="diag-panel">
+                  <h4 class="diag-title">🏅 立體五感 ＆ 故事金牌雷達</h4>
+                  <div class="medal-row">
+                    ${(DECK_DATA.meta.medals || [
+                      { id: "medal1", label: "👀 視覺色彩" },
+                      { id: "medal2", label: "👂 聲音音效" },
+                      { id: "medal3", label: "🤲 觸感互動" },
+                      { id: "medal4", label: "💖 心情與故事" }
+                    ]).map((m) => `<span class="medal-badge" id="${esc(m.id)}">${esc(m.label)}</span>`).join("")}
+                  </div>
+                </div>
+              </div>
+
+              <div class="workbench-actions">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <button type="button" class="btn-tactile" id="btnCopyDraft">📋 複製完整四段作文（自動縮排）</button>
+                  <button type="button" class="btn-tactile btn-tactile--blue" id="btnDownloadTxt">💾 下載 .txt 文字檔</button>
+                  <a class="btn-tactile btn-tactile--pink" href="${esc(DECK_DATA.meta.padletUrl)}" target="_blank" rel="noopener noreferrer">
+                    📌 前往 Padlet 寫作牆貼文 ↗
+                  </a>
+                </div>
+                <button type="button" class="btn-tactile btn-tactile--white" id="btnClearDraft">清空草稿</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (block.type === "prompt-box") {
+        const pid = `prompt-${stationIdx}-${blockIdx}`;
+        return `
+          <div class="prompt-box">
+            <div class="prompt-header">
+              <span class="prompt-label">${esc(block.label)}</span>
+              <div class="prompt-actions">
+                <button type="button" class="btn-tactile btn-copy-prompt" data-target="${pid}">📋 複製提示詞</button>
+                ${block.linkUrl ? `<a class="btn-tactile btn-tactile--blue" href="${esc(block.linkUrl)}" target="_blank" rel="noopener noreferrer">${esc(block.linkLabel || "前往連結 ↗")}</a>` : ""}
+              </div>
+            </div>
+            <pre class="prompt-code" id="${pid}">${esc(block.promptText)}</pre>
+          </div>
+        `;
+      }
+
+      return "";
+    }
+
+    function renderDeck() {
+      document.title = DECK_DATA.meta.pageTitle;
+      document.body.classList.toggle("is-poem-mode", Boolean(DECK_DATA.meta.isPoem));
+      document.getElementById("navBrand").textContent = DECK_DATA.meta.brandLabel;
+
+      const navPills = document.getElementById("navPills");
+      navPills.innerHTML = DECK_DATA.stations.map((st) => `
+        <a class="nav-pill" href="#${esc(st.id)}" data-station-link="${esc(st.id)}">
+          <span class="nav-pill-num">${esc(st.num)}</span>
+          <span>${esc(st.shortTitle)}</span>
+        </a>
+      `).join("");
+
+      const heroHtml = `
+        <section class="scrap-card scrap-card--dark hero-card" id="hero">
+          <div class="washi-tape washi-tape--blue" aria-hidden="true"></div>
+          <div class="hero-badge" style="background:${esc(DECK_DATA.meta.badgeBg || "#cdeeff")}">${esc(DECK_DATA.meta.badge)}</div>
+          <div class="hero-grid">
+            <div>
+              <h1 class="sticker-title" id="heroTitle" tabindex="-1">
+                ${DECK_DATA.hero.stickerTitle.map((w) =>
+                  `<span class="sticker-word" style="background:${esc(w.bg)}">${esc(w.text)}</span>`
+                ).join("")}
+              </h1>
+              <p class="hero-subtitle">${esc(DECK_DATA.hero.subtitle)}</p>
+              <p class="hero-meta">${esc(DECK_DATA.meta.presenter)} ｜ ${esc(DECK_DATA.meta.eventInfo)}</p>
+            </div>
+            ${renderMascotSVG()}
+          </div>
+
+          <div class="intro-story-box">
+            <div class="intro-story-head">
+              <h2 class="reflection-title">${esc(DECK_DATA.hero.introTitle)}</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button
+                  type="button"
+                  class="btn-tactile btn-tactile--blue btn-speak"
+                  data-audio="${esc(DECK_DATA.hero.introAudio || "")}"
+                  data-speak="${esc(DECK_DATA.hero.introText)}"
+                >🔊 男老師引導朗讀</button>
+                <a class="btn-tactile" href="${esc(DECK_DATA.meta.padletUrl)}" target="_blank" rel="noopener noreferrer">
+                  📌 同步 Padlet 看板 ↗
+                </a>
+              </div>
+            </div>
+            <p class="intro-story-text">${esc(DECK_DATA.hero.introText)}</p>
+            ${DECK_DATA.hero.reflections?.length ? `
+              <ul class="reflection-list">
+                ${DECK_DATA.hero.reflections.map((q) => `<li>${esc(q)}</li>`).join("")}
+              </ul>
+            ` : ""}
+          </div>
+
+          <div class="roadmap-row">
+            ${DECK_DATA.stations.map((st) => `
+              <a class="roadmap-btn ${esc(st.theme)}" href="#${esc(st.id)}">
+                <span>${esc(st.num)} ${esc(st.shortTitle)}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            `).join("")}
+          </div>
+        </section>
+      `;
+
+      const stationsHtml = DECK_DATA.stations.map((st, sIdx) => `
+        <section class="scrap-card ${esc(st.theme)}" id="${esc(st.id)}" data-station-section="${esc(st.id)}">
+          <div class="washi-tape ${esc(st.tape || "washi-tape--yellow")}" aria-hidden="true"></div>
+          <header class="station-header">
+            <div class="station-title-wrap">
+              <div class="station-num-badge" aria-hidden="true">${esc(st.num)}</div>
+              <h2 class="station-title">${esc(st.title)}</h2>
+            </div>
+            ${st.tag ? `<span class="station-tag">${esc(st.tag)}</span>` : ""}
+          </header>
+          <div class="station-blocks">
+            ${st.blocks.map((b, bIdx) => renderBlock(b, sIdx, bIdx)).join("")}
+          </div>
+        </section>
+      `).join("");
+
+      const footerHtml = `
+        <footer class="scrap-card scrap-card--dark deck-footer">
+          <div class="footer-privacy">${esc(DECK_DATA.meta.privacyReminder)}</div>
+          <div class="roadmap-row">
+            <a class="roadmap-btn theme-yellow" href="index.html">🏠 回四單元總選單</a>
+            ${DECK_DATA.stations.map((st) => `
+              <a class="roadmap-btn ${esc(st.theme)}" href="#${esc(st.id)}">${esc(st.num)} ${esc(st.shortTitle)}</a>
+            `).join("")}
+          </div>
+          <p class="footer-credit">
+            115 學年度三下南一版國語寫作引導（${esc(DECK_DATA.meta.unitFullLabel || DECK_DATA.meta.brandLabel)}）｜雙聲台灣國語配音：Gemini 3.8 Flash TTS（Puck &amp; Zephyr）｜寫作鷹架參考：新北市土城區頂埔國小研發團隊《寫作序列課程：寫作一點通》
+          </p>
+        </footer>
+      `;
+
+      document.getElementById("deckMain").innerHTML = heroHtml + stationsHtml + footerHtml;
+    }
+
+    /* ==========================================================================
+       互動綁定引擎（優先播放 Gemini 3.8 Flash TTS 台灣國語 MP3，自動降級 TTS）
+       ========================================================================== */
+    function initInteractions() {
+      const collectedWords = new Set();
+      let lastFocusedTextarea = document.getElementById("draft-p1");
+
+      const btnBigScreen = document.getElementById("btnBigScreen");
+      btnBigScreen.addEventListener("click", () => {
+        const next = !document.body.classList.contains("is-bigscreen");
+        document.body.classList.toggle("is-bigscreen", next);
+        btnBigScreen.setAttribute("aria-pressed", String(next));
+        btnBigScreen.textContent = next ? "📺 大屏放大：開" : "📺 大屏放大";
+      });
+
+      document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+      let prePrintSelectedTabId = null;
+      window.addEventListener("beforeprint", () => {
+        const activeTab = document.querySelector('.essay-tab[aria-selected="true"]');
+        prePrintSelectedTabId = activeTab ? activeTab.id : null;
+        document.querySelectorAll(".essay-tabpanel").forEach((p) => p.removeAttribute("hidden"));
+        document.querySelectorAll("details.accordion-item").forEach((d) => {
+          d.dataset.wasOpen = String(d.open);
+          d.open = true;
+        });
+      });
+      window.addEventListener("afterprint", () => {
+        if (prePrintSelectedTabId) {
+          document.querySelectorAll(".essay-tab").forEach((t) => {
+            const p = document.getElementById(t.dataset.panelId);
+            if (p && t.id !== prePrintSelectedTabId) p.setAttribute("hidden", "until-found");
+          });
+        }
+        document.querySelectorAll("details.accordion-item").forEach((d) => {
+          if (d.dataset.wasOpen !== undefined) {
+            d.open = d.dataset.wasOpen === "true";
+            delete d.dataset.wasOpen;
+          }
+        });
+      });
+
+      // 雙模態語音播放器：優先使用預錄高品質台灣國語 MP3，若失敗才降級瀏覽器 TTS
+      const audioPlayer = new Audio();
+      let activeSpeakBtn = null;
+
+      function stopAllAudio() {
+        audioPlayer.pause();
+        audioPlayer.currentTime = 0;
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+        }
+        if (activeSpeakBtn) {
+          activeSpeakBtn.textContent = activeSpeakBtn.dataset.origLabel || "🔊 朗讀";
+          activeSpeakBtn.classList.remove("is-playing");
+          activeSpeakBtn = null;
+        }
+      }
+
+      function fallbackWebSpeech(text, btn) {
+        if (!("speechSynthesis" in window)) return;
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "zh-TW";
+        utter.rate = 0.92;
+        utter.onend = () => {
+          if (activeSpeakBtn === btn && btn) {
+            btn.textContent = btn.dataset.origLabel;
+            btn.classList.remove("is-playing");
+            activeSpeakBtn = null;
+          }
+        };
+        utter.onerror = utter.onend;
+        window.speechSynthesis.speak(utter);
+      }
+
+      function playAudioOrFallback(audioSrc, fallbackText, btn = null) {
+        if (btn && activeSpeakBtn === btn) {
+          stopAllAudio();
+          return;
+        }
+        stopAllAudio();
+        if (btn) {
+          btn.dataset.origLabel = btn.textContent;
+          btn.textContent = "⏹️ 停止朗讀";
+          btn.classList.add("is-playing");
+          activeSpeakBtn = btn;
+        }
+
+        if (audioSrc) {
+          audioPlayer.src = audioSrc;
+          audioPlayer.onended = () => {
+            if (btn && activeSpeakBtn === btn) {
+              btn.textContent = btn.dataset.origLabel;
+              btn.classList.remove("is-playing");
+              activeSpeakBtn = null;
+            }
+          };
+          audioPlayer.onerror = () => {
+            fallbackWebSpeech(fallbackText, btn);
+          };
+          audioPlayer.play().catch(() => {
+            fallbackWebSpeech(fallbackText, btn);
+          });
+        } else {
+          fallbackWebSpeech(fallbackText, btn);
+        }
+      }
+
+      async function copyText(text) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (_) {}
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { document.execCommand("copy"); ok = true; } catch (_) {}
+        ta.remove();
+        return ok;
+      }
+
+      function renderBasket() {
+        const host = document.getElementById("vocabBasketList");
+        if (!host) return;
+        if (collectedWords.size === 0) {
+          host.innerHTML = `<span>🧺 我的好詞靈感籃（點上方語詞聽發音＋收集）：尚未選取語詞</span>`;
+          return;
+        }
+        host.innerHTML =
+          `<span>🧺 已收集 ${collectedWords.size} 個好詞：</span>` +
+          Array.from(collectedWords).map((w) => `<span class="basket-pill">${esc(w)}</span>`).join("");
+      }
+
+      document.addEventListener("click", async (e) => {
+        const speakBtn = e.target.closest(".btn-speak");
+        if (speakBtn) {
+          playAudioOrFallback(speakBtn.dataset.audio || "", speakBtn.dataset.speak || "", speakBtn);
+          return;
+        }
+
+        const copyBtn = e.target.closest(".btn-copy-prompt");
+        if (copyBtn) {
+          const pre = document.getElementById(copyBtn.dataset.target);
+          if (!pre) return;
+          const ok = await copyText(pre.textContent);
+          const orig = copyBtn.textContent;
+          copyBtn.textContent = ok ? "✓ 已複製！" : "請手動選取複製";
+          copyBtn.classList.add("is-copied");
+          setTimeout(() => {
+            copyBtn.textContent = orig;
+            copyBtn.classList.remove("is-copied");
+          }, 1800);
+          return;
+        }
+
+        const revealBtn = e.target.closest(".btn-reveal-toggle");
+        if (revealBtn) {
+          const target = document.getElementById(revealBtn.getAttribute("aria-controls"));
+          if (!target) return;
+          const willOpen = target.hidden;
+          target.hidden = !willOpen;
+          revealBtn.setAttribute("aria-expanded", String(willOpen));
+          revealBtn.textContent = willOpen ? "🙈 收合答案" : "👀 點擊揭曉答案";
+          return;
+        }
+
+        const accAllBtn = e.target.closest(".btn-toggle-all-details");
+        if (accAllBtn) {
+          const box = document.getElementById(accAllBtn.dataset.accTarget);
+          if (!box) return;
+          const expand = accAllBtn.getAttribute("aria-expanded") !== "true";
+          box.querySelectorAll("details.accordion-item").forEach((d) => { d.open = expand; });
+          accAllBtn.setAttribute("aria-expanded", String(expand));
+          accAllBtn.textContent = expand ? "收合全部" : "展開全部";
+          return;
+        }
+
+        const chip = e.target.closest(".vocab-chip");
+        if (chip) {
+          const word = chip.dataset.vocabWord;
+          const willSelect = !collectedWords.has(word);
+          if (willSelect) {
+            collectedWords.add(word);
+            playAudioOrFallback(chip.dataset.audio || "", word, null);
+          } else {
+            collectedWords.delete(word);
+          }
+          chip.setAttribute("aria-pressed", String(willSelect));
+          chip.querySelector("span").textContent = willSelect ? "✓" : "＋";
+          renderBasket();
+          return;
+        }
+
+        const ladderBtn = e.target.closest(".ladder-step-btn");
+        if (ladderBtn) {
+          stopAllAudio();
+          const sIdx = Number(ladderBtn.dataset.s);
+          const bIdx = Number(ladderBtn.dataset.b);
+          const eIdx = Number(ladderBtn.dataset.e);
+          const stepIdx = Number(ladderBtn.dataset.ladderStep);
+          const ex = DECK_DATA.stations[sIdx]?.blocks[bIdx]?.exercises[eIdx];
+          const stepData = ex?.steps[stepIdx];
+          if (!stepData) return;
+
+          const card = ladderBtn.closest("[data-ladder-card]");
+          card.querySelectorAll(".ladder-step-btn").forEach((b, idx) => {
+            b.setAttribute("aria-pressed", String(idx === stepIdx));
+          });
+          document.getElementById(`ladder-sent-${sIdx}-${bIdx}-${eIdx}`).innerHTML = stepData.html;
+          document.getElementById(`ladder-note-${sIdx}-${bIdx}-${eIdx}`).textContent = `💬 ${stepData.note}`;
+          const spk = document.getElementById(`ladder-speak-${sIdx}-${bIdx}-${eIdx}`);
+          if (spk) {
+            spk.dataset.speak = stepData.plain;
+            spk.dataset.audio = stepData.audio || "";
+          }
+          return;
+        }
+
+        const galBtn = e.target.closest("[data-gallery-id]");
+        if (galBtn) {
+          const parts = galBtn.dataset.galleryId.split("-");
+          const sIdx = Number(parts[1]), bIdx = Number(parts[2]), gIdx = Number(parts[3]);
+          const item = DECK_DATA.stations[sIdx]?.blocks[bIdx]?.items[gIdx];
+          if (!item) return;
+          const dialog = document.getElementById("lightboxDialog");
+          document.getElementById("lightboxTitle").textContent = item.title;
+          document.getElementById("lightboxNote").textContent = item.note || "";
+          const stage = document.getElementById("lightboxStage");
+          stage.innerHTML = item.imgSrc
+            ? `<img src="${esc(item.imgSrc)}" alt="${esc(item.title)}" />`
+            : (item.svgHtml || "");
+          dialog.showModal();
+          return;
+        }
+
+        const punctBtn = e.target.closest("[data-insert-text]");
+        if (punctBtn && lastFocusedTextarea) {
+          insertAtCursor(
+            lastFocusedTextarea,
+            punctBtn.dataset.insertText,
+            Number(punctBtn.dataset.cursorBack || 0)
+          );
+          return;
+        }
+      });
+
+      document.addEventListener("toggle", (e) => {
+        if (!(e.target instanceof HTMLDetailsElement) || !e.target.classList.contains("accordion-item")) return;
+        const box = e.target.closest(".accordion-box");
+        if (!box) return;
+        const btn = box.querySelector(".btn-toggle-all-details");
+        if (!btn) return;
+        const allOpen = Array.from(box.querySelectorAll("details.accordion-item")).every((d) => d.open);
+        btn.setAttribute("aria-expanded", String(allOpen));
+        btn.textContent = allOpen ? "收合全部" : "展開全部";
+      }, { capture: true });
+
+      document.getElementById("btnCopyBasket")?.addEventListener("click", async (e) => {
+        if (collectedWords.size === 0) return;
+        const ok = await copyText(Array.from(collectedWords).join("、"));
+        const btn = e.currentTarget;
+        const orig = btn.textContent;
+        btn.textContent = ok ? "✓ 已複製好詞！" : "複製失敗";
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      });
+
+      document.getElementById("btnClearBasket")?.addEventListener("click", () => {
+        collectedWords.clear();
+        document.querySelectorAll(".vocab-chip").forEach((c) => {
+          c.setAttribute("aria-pressed", "false");
+          c.querySelector("span").textContent = "＋";
+        });
+        renderBasket();
+      });
+
+      const tablist = document.querySelector(".essay-tablist");
+      if (tablist) {
+        const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+        const panels = tabs.map((t) => document.getElementById(t.dataset.panelId));
+
+        function selectEssayTab(selectedTab, moveFocus = false) {
+          stopAllAudio();
+          tabs.forEach((tab, idx) => {
+            const isSelected = tab === selectedTab;
+            tab.setAttribute("aria-selected", String(isSelected));
+            tab.setAttribute("tabindex", isSelected ? "0" : "-1");
+            tab.toggleAttribute("focusgroupstart", isSelected);
+            const panel = panels[idx];
+            if (panel) {
+              if (isSelected) panel.removeAttribute("hidden");
+              else panel.setAttribute("hidden", "until-found");
+            }
+          });
+          if (moveFocus) selectedTab.focus();
+          try {
+            selectedTab.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
+          } catch (_) {
+            selectedTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+          }
+        }
+
+        tabs.forEach((tab, idx) => {
+          tab.addEventListener("click", () => selectEssayTab(tab, false));
+          if (!Object.hasOwn(HTMLElement.prototype, "focusGroup")) {
+            tab.addEventListener("keydown", (e) => {
+              let nextIdx = null;
+              if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+              else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+              else if (e.key === "Home") nextIdx = 0;
+              else if (e.key === "End") nextIdx = tabs.length - 1;
+              if (nextIdx !== null) {
+                e.preventDefault();
+                selectEssayTab(tabs[nextIdx], true);
+              }
+            });
+          }
+        });
+
+        panels.forEach((panel, idx) => {
+          panel?.addEventListener("beforematch", () => selectEssayTab(tabs[idx], false));
+        });
+
+        const wrapper = document.getElementById("essayTabsWrapper");
+        const btnStruct = document.getElementById("btnToggleStructure");
+        const btnHl = document.getElementById("btnToggleHighlights");
+
+        btnStruct?.addEventListener("click", () => {
+          const on = wrapper.classList.toggle("show-structure");
+          btnStruct.setAttribute("aria-pressed", String(on));
+          btnStruct.textContent = on ? "🏷️ 段落任務標籤：開" : "🏷️ 段落任務標籤：關";
+        });
+
+        btnHl?.addEventListener("click", () => {
+          const on = wrapper.classList.toggle("show-highlights");
+          btnHl.setAttribute("aria-pressed", String(on));
+          btnHl.textContent = on ? "🖍️ 五感＆好詞螢光筆：開" : "🖍️ 五感＆好詞螢光筆：關";
+        });
+      }
+
+      const draftTextareas = Array.from(document.querySelectorAll(".draft-textarea"));
+      draftTextareas.forEach((ta) => {
+        ta.addEventListener("focus", () => { lastFocusedTextarea = ta; });
+      });
+
+      function insertAtCursor(ta, str, cursorBack = 0) {
+        const start = ta.selectionStart ?? ta.value.length;
+        const end = ta.selectionEnd ?? ta.value.length;
+        ta.value = ta.value.slice(0, start) + str + ta.value.slice(end);
+        const pos = start + str.length - cursorBack;
+        ta.focus();
+        ta.setSelectionRange(pos, pos);
+        updateDraftDiagnostics(true);
+      }
+
+      document.getElementById("btnInsertBasketWords")?.addEventListener("click", () => {
+        if (collectedWords.size === 0) {
+          announce("請先到第三站點選收集好詞喔！");
+          return;
+        }
+        if (lastFocusedTextarea) {
+          insertAtCursor(lastFocusedTextarea, Array.from(collectedWords).join("、"));
+        }
+      });
+
+      function updateDraftDiagnostics(save = true) {
+        if (draftTextareas.length === 0) return;
+        const values = {};
+        const lengths = [];
+
+        draftTextareas.forEach((ta) => {
+          const key = ta.dataset.draftPart;
+          const clean = ta.value.replace(/\s+/g, "");
+          values[key] = ta.value;
+          lengths.push(clean.length);
+          const badge = document.getElementById(`count-${key}`);
+          if (badge) badge.textContent = `${clean.length} 字`;
+        });
+
+        if (save) {
+          try {
+            localStorage.setItem(DECK_DATA.meta.storageKey, JSON.stringify(values));
+          } catch (_) {}
+        }
+
+        const total = lengths.reduce((a, b) => a + b, 0);
+        document.getElementById("totalCharCount").textContent = String(total);
+
+        const segIds = ["wSeg1", "wSeg2", "wSeg3", "wSeg4"];
+        segIds.forEach((id, idx) => {
+          const pct = total > 0 ? Math.max(4, Math.round((lengths[idx] / total) * 100)) : 25;
+          const el = document.getElementById(id);
+          if (el) el.style.width = `${pct}%`;
+        });
+
+        const weightMsg = document.getElementById("weightFeedback");
+        if (total < 30) {
+          weightMsg.textContent = "✏️ 開始動筆吧！目標總字數約 300～400 字，記得第 3 段故事寫最豐富喔！";
+        } else {
+          const p3Ratio = Math.round((lengths[2] / total) * 100);
+          if (p3Ratio >= 38 && p3Ratio <= 60) {
+            weightMsg.textContent = `🌟 太棒了！第 3 段占全文 ${p3Ratio}%，故事肚子飽滿、比例非常勻稱！`;
+          } else if (p3Ratio < 38) {
+            weightMsg.textContent = `💡 目前第 3 段占 ${p3Ratio}%，可以多加一點「怎麼玩」或「一次難忘小插曲」的細節喔！`;
+          } else {
+            weightMsg.textContent = `💡 第 3 段很豐富（${p3Ratio}%）！別忘了第 2 段外觀和第 4 段珍藏心意也要寫完整喔！`;
+          }
+        }
+
+        const allText = Object.values(values).join("\n");
+        const clauses = allText.split(/[，。！？；\n]+/).map((s) => s.trim()).filter(Boolean);
+        const longClause = clauses.find((c) => c.length > 45);
+        const ranhouMatches = allText.match(/然後/g) || [];
+        const breathMsg = document.getElementById("breathFeedback");
+
+        if (longClause) {
+          breathMsg.textContent = `😮‍💨 發現有一口氣超過 45 字的長句（${longClause.length} 字）！建議在中間加上逗號「，」或句號「。」喘口氣喔！`;
+        } else if (ranhouMatches.length >= 3) {
+          breathMsg.textContent = `🔄 「然後」出現了 ${ranhouMatches.length} 次！試著換成「接著、沒想到、有一次、最後終於」會更生動！`;
+        } else {
+          breathMsg.textContent = "✅ 句子長短剛剛好、呼吸順暢，也沒有犯「然後病」喔！";
+        }
+
+        const rules = (DECK_DATA.meta.medals || []).map((m) => ({ id: m.id, re: new RegExp(m.pattern) }));
+        rules.forEach((r) => {
+          const el = document.getElementById(r.id);
+          if (el) el.classList.toggle("is-earned", r.re.test(allText));
+        });
+      }
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(DECK_DATA.meta.storageKey) || localStorage.getItem("nani_3b_writing_u1_v1") || "null");
+        if (saved) {
+          draftTextareas.forEach((ta) => {
+            const k = ta.dataset.draftPart;
+            if (typeof saved[k] === "string") ta.value = saved[k];
+          });
+        }
+      } catch (_) {}
+
+      draftTextareas.forEach((ta) => {
+        ta.addEventListener("input", () => updateDraftDiagnostics(true));
+      });
+      updateDraftDiagnostics(false);
+
+      function buildFormattedEssay() {
+        const title = DECK_DATA.meta.essayTitle || "我的作文";
+        if (DECK_DATA.meta.isPoem) {
+          const stanzas = draftTextareas.map((ta) => ta.value.trim()).filter(Boolean);
+          return `〈${title}〉\n\n${stanzas.join("\n\n")}`;
+        }
+        const paras = draftTextareas
+          .map((ta) => ta.value.trim())
+          .filter(Boolean)
+          .map((p) => `　　${p}`);
+        return `${title}\n\n${paras.join("\n\n")}`;
+      }
+
+      document.getElementById("btnCopyDraft")?.addEventListener("click", async (e) => {
+        const ok = await copyText(buildFormattedEssay());
+        const btn = e.currentTarget;
+        const orig = btn.textContent;
+        btn.textContent = ok ? "✓ 已複製四段全文！" : "複製失敗";
+        setTimeout(() => { btn.textContent = orig; }, 1800);
+      });
+
+      document.getElementById("btnDownloadTxt")?.addEventListener("click", () => {
+        const blob = new Blob([buildFormattedEssay()], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${DECK_DATA.meta.essayTitle || "寫作"}_草稿.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById("btnClearDraft")?.addEventListener("click", () => {
+        if (!window.confirm("確定要清空目前四段草稿嗎？")) return;
+        draftTextareas.forEach((ta) => { ta.value = ""; });
+        updateDraftDiagnostics(true);
+      });
+
+      const lightboxDialog = document.getElementById("lightboxDialog");
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const isOutside = (e, dlg) => {
+          const r = dlg.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        lightboxDialog.addEventListener("pointerdown", (e) => {
+          pressedOutside = isOutside(e, lightboxDialog);
+        });
+        lightboxDialog.addEventListener("pointerup", (e) => {
+          if (pressedOutside && isOutside(e, lightboxDialog)) lightboxDialog.close();
+        });
+      }
+
+      const links = new Map();
+      document.querySelectorAll("[data-station-link]").forEach((a) => {
+        links.set(a.dataset.stationLink, a);
+      });
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              const id = entry.target.dataset.stationSection || "";
+              links.forEach((el, key) => el.classList.toggle("is-active", key === id));
+            }
+          }
+        },
+        { rootMargin: "-25% 0px -60% 0px", threshold: 0.01 }
+      );
+      const heroEl = document.getElementById("hero");
+      if (heroEl) io.observe(heroEl);
+      document.querySelectorAll("[data-station-section]").forEach((sec) => io.observe(sec));
+
+      if (!CSS.supports("animation-timeline", "scroll()")) {
+        const fill = document.getElementById("progressFill");
+        const updateProgress = () => {
+          const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+          fill.style.transform = `scaleX(${ratio})`;
+        };
+        window.addEventListener("scroll", updateProgress, { passive: true });
+        updateProgress();
+      }
+
+      const fab = document.getElementById("timerFab");
+      const panel = document.getElementById("timerPanel");
+      const display = document.getElementById("timerDisplay");
+      const startBtn = document.getElementById("timerStartBtn");
+      const resetBtn = document.getElementById("timerResetBtn");
+      const closeBtn = document.getElementById("timerCloseBtn");
+
+      let baseSeconds = 180;
+      let remaining = 180;
+      let timerId = null;
+
+      const formatTime = (sec) => {
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        return `${m}:${s}`;
+      };
+
+      const playChime = () => {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.45);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.16);
+            osc.stop(ctx.currentTime + idx * 0.16 + 0.46);
+          });
+        } catch (_) {}
+      };
+
+      const stopTimer = () => {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        startBtn.textContent = "▶ 開始";
+        fab.classList.remove("is-running");
+      };
+
+      const renderTimer = () => { display.textContent = formatTime(remaining); };
+
+      fab.addEventListener("click", () => {
+        const willShow = panel.hidden;
+        panel.hidden = !willShow;
+        fab.setAttribute("aria-expanded", String(willShow));
+      });
+
+      closeBtn.addEventListener("click", () => {
+        panel.hidden = true;
+        fab.setAttribute("aria-expanded", "false");
+      });
+
+      panel.querySelectorAll("[data-seconds]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stopTimer();
+          baseSeconds = Number(btn.dataset.seconds);
+          remaining = baseSeconds;
+          renderTimer();
+        });
+      });
+
+      startBtn.addEventListener("click", () => {
+        if (timerId) {
+          stopTimer();
+          return;
+        }
+        if (remaining <= 0) remaining = baseSeconds;
+        startBtn.textContent = "⏸ 暫停";
+        fab.classList.add("is-running");
+        timerId = setInterval(() => {
+          remaining -= 1;
+          renderTimer();
+          if (remaining <= 0) {
+            stopTimer();
+            playChime();
+            announce("倒數計時結束！");
+          }
+        }, 1000);
+      });
+
+      resetBtn.addEventListener("click", () => {
+        stopTimer();
+        remaining = baseSeconds;
+        renderTimer();
+      });
+
+      renderTimer();
+    }
+
+    renderDeck();
+    initInteractions();
+  </script>
+</body>
+</html>

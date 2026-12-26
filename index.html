@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>115 學年度三下南一版國語寫作引導｜四單元互動簡報授課總選單</title>
+  <style>
+    :root {
+      --bg-canvas: #1d2238;
+      --bg-dot: #353e63;
+      --bg-surface: #262d4a;
+      --ink-dark: #161829;
+      --ink-body: #20233a;
+      --ink-muted: #454a6b;
+      --ink-light: #ffffff;
+      --ink-light-sub: #dce3ff;
+
+      --blue-bg: #cdeeff;
+      --mint-bg: #ccf7e2;
+      --pink-bg: #ffd9e4;
+      --lavender-bg: #e7dbff;
+      --yellow-bg: #fff2b2;
+      --cream-bg: #fffdf7;
+
+      --border-w: 2.5px;
+      --border-color: #161829;
+      --shadow-card: 6px 6px 0 var(--border-color);
+      --shadow-sm: 3px 3px 0 var(--border-color);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+
+      --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", system-ui, -apple-system, sans-serif;
+      --scale-ui: 1;
+      --fs-hero: clamp(2.1rem, 4.5vw, 3.3rem);
+      --fs-h2: calc(clamp(1.42rem, 2.5vw, 1.85rem) * var(--scale-ui));
+      --fs-body: calc(clamp(1.06rem, 1.4vw, 1.2rem) * var(--scale-ui));
+      --fs-small: calc(clamp(1rem, 1.15vw, 1.06rem) * var(--scale-ui));
+    }
+
+    body.is-bigscreen { --scale-ui: 1.15; }
+    body.is-bigscreen .portal-main { max-width: 1260px; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: var(--fs-body);
+      line-height: 1.72;
+      color: var(--ink-body);
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--bg-dot) 1.8px, transparent 1.8px);
+      background-size: 24px 24px;
+      overflow-x: clip;
+    }
+
+    a { color: inherit; }
+    :focus-visible { outline: 3.5px solid #ffdf40; outline-offset: 3px; }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      background: rgba(29, 34, 56, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: var(--border-w) solid #404b78;
+    }
+
+    .top-bar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      color: var(--ink-light);
+      font-weight: 900;
+      font-size: 1.12rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-pill {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-block-size: 42px;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--border-color);
+      background: var(--yellow-bg);
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: var(--fs-small);
+      font-weight: 900;
+      text-decoration: none;
+      box-shadow: 2.5px 2.5px 0 var(--border-color);
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    .btn-pill:hover { transform: translate(-2px, -2px); background: var(--mint-bg); }
+    .btn-pill[aria-pressed="true"] { background: var(--mint-bg); }
+
+    .portal-main {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 36px 20px 90px;
+      display: flex;
+      flex-direction: column;
+      gap: 38px;
+    }
+
+    .hero-banner {
+      position: relative;
+      background: var(--bg-surface);
+      color: var(--ink-light);
+      border: var(--border-w) solid #6370a8;
+      border-radius: var(--radius-lg);
+      box-shadow: 6px 6px 0 #0d101c;
+      padding: clamp(26px, 3.6vw, 42px);
+      text-align: center;
+    }
+
+    .washi-tape {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.6deg);
+      width: 132px;
+      height: 25px;
+      border-radius: 3px;
+      border: 1.5px dashed rgba(22, 24, 41, 0.38);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--yellow-bg);
+      color: var(--ink-dark);
+      border: var(--border-w) solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      font-weight: 900;
+      font-size: var(--fs-small);
+      margin-bottom: 16px;
+    }
+
+    .sticker-title {
+      margin: 0 0 14px;
+      font-size: var(--fs-hero);
+      line-height: 1.24;
+      font-weight: 900;
+    }
+
+    .sticker-word {
+      display: inline-block;
+      padding: 2px 12px;
+      margin: 3px 4px;
+      border-radius: 14px;
+      border: var(--border-w) solid var(--border-color);
+      box-shadow: 3px 3px 0 var(--border-color);
+      color: var(--ink-dark);
+    }
+
+    .hero-sub {
+      margin: 0 auto 20px;
+      max-width: 780px;
+      font-size: clamp(1.12rem, 1.8vw, 1.35rem);
+      color: var(--ink-light-sub);
+      font-weight: 700;
+    }
+
+    .quick-pills {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .units-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 26px;
+    }
+
+    .unit-card {
+      position: relative;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 28px 26px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.16s ease;
+    }
+    .unit-card:hover { transform: translate(-3px, -3px); }
+
+    .unit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .unit-num-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--ink-dark);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: var(--fs-small);
+    }
+
+    .padlet-color-tag {
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: #ffffff;
+      border: 2px solid var(--border-color);
+      font-weight: 900;
+      font-size: var(--fs-small);
+    }
+
+    .unit-title {
+      margin: 0;
+      font-size: var(--fs-h2);
+      font-weight: 900;
+      color: var(--ink-dark);
+      line-height: 1.3;
+    }
+
+    .unit-desc {
+      margin: 0;
+      font-size: var(--fs-body);
+      font-weight: 700;
+      color: var(--ink-body);
+    }
+
+    .feature-box {
+      background: rgba(255, 255, 255, 0.86);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feature-list {
+      margin: 0;
+      padding-left: 1.25em;
+      font-size: var(--fs-small);
+      font-weight: 700;
+    }
+
+    .essays-preview {
+      font-size: var(--fs-small);
+      font-weight: 800;
+      color: var(--ink-dark);
+      background: #ffffff;
+      border: 1.5px dashed var(--border-color);
+      border-radius: 12px;
+      padding: 10px 13px;
+    }
+
+    .unit-cta {
+      margin-top: auto;
+      padding-top: 6px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-enter-unit {
+      flex: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-block-size: 48px;
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      border: 2.5px solid var(--border-color);
+      background: var(--ink-dark);
+      color: #fff2b2;
+      font-size: var(--fs-body);
+      font-weight: 900;
+      text-decoration: none;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    .btn-enter-unit:hover {
+      background: #2b3257;
+      transform: translate(-1px, -1px);
+    }
+
+    .portal-footer {
+      background: var(--bg-surface);
+      color: var(--ink-light-sub);
+      border: var(--border-w) solid #6370a8;
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      text-align: center;
+      font-size: var(--fs-small);
+    }
+  </style>
+</head>
+<body>
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand">📚 115 下三下南一版國語寫作引導｜授課總選單</div>
+      <div class="top-actions">
+        <button type="button" class="btn-pill" id="btnBigScreen" aria-pressed="false">📺 大屏放大</button>
+        <a class="btn-pill" href="https://padlet.com/nehsptsp/115-s026oup8gfzkjbibkdt5" target="_blank" rel="noopener noreferrer">
+          📌 開啟同步 Padlet 看板 ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-main">
+    <section class="hero-banner">
+      <div class="washi-tape" style="background:rgba(110,198,255,0.88);" aria-hidden="true"></div>
+      <div class="hero-badge">三年級下學期（南一版）｜八大模組寫作鷹架 × Gemini 雙聲台灣國語朗讀</div>
+      <h1 class="sticker-title">
+        <span class="sticker-word" style="background:#cdeeff">三下國語</span>
+        <span class="sticker-word" style="background:#fff2b2">寫作互動簡報</span>
+        <span class="sticker-word" style="background:#ffd9e4">授課大廳</span>
+      </h1>
+      <p class="hero-sub">
+        點選下方任一單元卡片即可直接進入課堂投影簡報！每單元皆內建「四段結構圖解、開頭結尾 10 招、好詞靈感籃、句子擴寫魔法階梯、五篇範文透視鏡、真人級雙聲台灣國語朗讀、即時試寫診斷艙與 A4 講義列印」。
+      </p>
+      <div class="quick-pills">
+        <a class="btn-pill" style="background:#cdeeff" href="115下_三下南一國語寫作_單元1_我最愛的玩具_互動簡報_v2.html">🧸 單元 1：我最愛的玩具</a>
+        <a class="btn-pill" style="background:#ccf7e2" href="115下_三下南一國語寫作_單元2_看圖寫故事_互動簡報_v1.html">🥕 單元 2：看圖寫故事</a>
+        <a class="btn-pill" style="background:#ffd9e4" href="115下_三下南一國語寫作_單元3_我和大自然的約會_互動簡報_v1.html">🌿 單元 3：我和大自然的約會</a>
+        <a class="btn-pill" style="background:#e7dbff" href="115下_三下南一國語寫作_單元4_用好奇心來寫詩_互動簡報_v1.html">🌙 單元 4：用好奇心來寫詩</a>
+      </div>
+    </section>
+
+    <section class="units-grid" aria-label="四個寫作單元選單">
+      <!-- 單元 1 -->
+      <article class="unit-card" style="background:var(--blue-bg);">
+        <div class="washi-tape" style="background:rgba(255,224,102,0.9);" aria-hidden="true"></div>
+        <div class="unit-head">
+          <span class="unit-num-pill">🧸 單元 1｜狀物記敘文</span>
+          <span class="padlet-color-tag">🔵 Padlet 藍色區</span>
+        </div>
+        <h2 class="unit-title">我最愛的玩具</h2>
+        <p class="unit-desc">學習「從整體到細節、從上到下」描寫玩具外觀色彩與觸感，並加入一次難忘的專屬回憶小故事。</p>
+        <div class="feature-box">
+          <strong>🎯 本課互動亮點：</strong>
+          <ul class="feature-list">
+            <li>外觀五感觀察放大鏡 ＋ 中年級「段落體重計」比例圖解</li>
+            <li>熊娃娃、拼積木、遙控賽車 3 組句子擴寫魔法階梯</li>
+            <li>四段式試寫艙（自動檢測 45 字喘氣與「然後病」）</li>
+          </ul>
+        </div>
+        <div class="essays-preview">
+          📖 <strong>5 篇範文朗讀：</strong>① 魔法積木箱 ｜ ② 小熊布丁 ｜ ③ 閃電賽車 ｜ ④ 無敵變形金剛 ｜ ⑤ 指尖魔術方塊
+        </div>
+        <div class="unit-cta">
+          <a class="btn-enter-unit" href="115下_三下南一國語寫作_單元1_我最愛的玩具_互動簡報_v2.html">
+            <span>進入單元 1 開始上課</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- 單元 2 -->
+      <article class="unit-card" style="background:var(--mint-bg);">
+        <div class="washi-tape" style="background:rgba(255,152,182,0.88);" aria-hidden="true"></div>
+        <div class="unit-head">
+          <span class="unit-num-pill">🥕 單元 2｜四格連環圖敘事</span>
+          <span class="padlet-color-tag">🟢 Padlet 綠色區</span>
+        </div>
+        <h2 class="unit-title">看圖寫故事</h2>
+        <p class="unit-desc">觀察動物村菜園四格圖，掌握「背景 → 起因 → 經過 → 結果」因果連貫，加入角色心理聯想與口號對話！</p>
+        <div class="feature-box">
+          <strong>🎯 本課互動亮點：</strong>
+          <ul class="feature-list">
+            <li>內嵌課本〈看圖寫故事〉高清四格圖放大燈箱 ＋ 4 大彩蛋線索圖</li>
+            <li>大象泡泡心理獨白 ＆ 五位動物合力拔蘿蔔動態擴寫階梯</li>
+            <li>四格線索金牌雷達（背景、大象聯想、口號擬聲詞、美食結局）</li>
+          </ul>
+        </div>
+        <div class="essays-preview">
+          📖 <strong>5 篇多元角度範文：</strong>① 超級大蘿蔔 ｜ ② 第一人稱小兔篇 ｜ ③ 幽默聯想篇 ｜ ④ 溫馨合作篇 ｜ ⑤ 美食歡樂篇
+        </div>
+        <div class="unit-cta">
+          <a class="btn-enter-unit" href="115下_三下南一國語寫作_單元2_看圖寫故事_互動簡報_v1.html">
+            <span>進入單元 2 開始上課</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- 單元 3 -->
+      <article class="unit-card" style="background:var(--pink-bg);">
+        <div class="washi-tape" style="background:rgba(114,232,180,0.88);" aria-hidden="true"></div>
+        <div class="unit-head">
+          <span class="unit-num-pill">🌿 單元 3｜自然體驗遊記</span>
+          <span class="padlet-color-tag">🔴 Padlet 紅色區</span>
+        </div>
+        <h2 class="unit-title">我和大自然的約會</h2>
+        <p class="unit-desc">打開「視覺、聽覺、嗅覺、觸覺」五官小雷達，描寫與大自然的親密互動及動靜交錯的美麗層次。</p>
+        <div class="feature-box">
+          <strong>🎯 本課互動亮點：</strong>
+          <ul class="feature-list">
+            <li>大自然「五官小雷達」蒐集地圖燈箱 ＋ 空間時序連接詞工具箱</li>
+            <li>森林視覺聽覺 ＆ 小溪冰涼觸覺兩組感官句子升級階梯</li>
+            <li>五官自然探險金牌雷達（色彩、天籟聲、氣味觸感、動態生物）</li>
+          </ul>
+        </div>
+        <div class="essays-preview">
+          📖 <strong>5 篇約會場景範文：</strong>① 森林步道探險 ｜ ② 海邊沙灘浪花 ｜ ③ 公園草地野餐 ｜ ④ 清涼小溪基地 ｜ ⑤ 山頂夕陽雲海
+        </div>
+        <div class="unit-cta">
+          <a class="btn-enter-unit" href="115下_三下南一國語寫作_單元3_我和大自然的約會_互動簡報_v1.html">
+            <span>進入單元 3 開始上課</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+
+      <!-- 單元 4 -->
+      <article class="unit-card" style="background:var(--lavender-bg);">
+        <div class="washi-tape" style="background:rgba(255,224,102,0.9);" aria-hidden="true"></div>
+        <div class="unit-head">
+          <span class="unit-num-pill">🌙 單元 4｜韻文・童詩創作</span>
+          <span class="padlet-color-tag">🟣 Padlet 紫色區</span>
+        </div>
+        <h2 class="unit-title">用好奇心來寫詩</h2>
+        <p class="unit-desc">跟著課本「發揮想像 → 提出疑問 → 加上疊詞 → 寫下感想」四步驟，用分行節奏寫出充滿童趣的好詩！</p>
+        <div class="feature-box">
+          <strong>🎯 本課互動亮點：</strong>
+          <ul class="feature-list">
+            <li>內嵌課本〈海〉與〈櫻〉示範圖燈箱 ＋ 童詩專屬「靠左分行不縮排」排版</li>
+            <li>疊詞魔法百寶箱 ＋〈月亮〉、〈橡皮擦〉觀察句變身童詩階梯</li>
+            <li>小詩人四步驟分行創作艙（一鍵匯出標準不縮排童詩格式）</li>
+          </ul>
+        </div>
+        <div class="essays-preview">
+          📖 <strong>5 首童詩範文朗讀：</strong>① 〈月亮〉 ｜ ② 〈橡皮擦〉 ｜ ③ 〈彩虹〉 ｜ ④ 〈雨滴〉 ｜ ⑤ 〈向日葵〉
+        </div>
+        <div class="unit-cta">
+          <a class="btn-enter-unit" href="115下_三下南一國語寫作_單元4_用好奇心來寫詩_互動簡報_v1.html">
+            <span>進入單元 4 開始上課</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <footer class="portal-footer">
+      <strong>115 學年度三年級下學期（南一版）國語寫作引導互動簡報系統</strong><br>
+      🎙️ 雙聲台灣國語語音模型：Google Gemini 3.8 Flash TTS（男聲引導 Puck × 女聲範文 Zephyr）｜支援本機離線開啟與靜態網頁部署
+    </footer>
+  </main>
+
+  <script>
+    const btnBig = document.getElementById("btnBigScreen");
+    btnBig.addEventListener("click", () => {
+      const on = document.body.classList.toggle("is-bigscreen");
+      btnBig.setAttribute("aria-pressed", String(on));
+      btnBig.textContent = on ? "📺 大屏放大：開" : "📺 大屏放大";
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>手帳風互動簡報模板</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — 手帳貼紙風色票、字級與間距系統
+       ========================================================================== */
+    :root {
+      /* 背景與文字（高對比） */
+      --bg-canvas: #1f1b2e;
+      --bg-dot: #383154;
+      --bg-surface: #2a2440;
+      --ink-dark: #181326;
+      --ink-body: #231d36;
+      --ink-muted: #4b4363;
+      --ink-light: #ffffff;
+      --ink-light-sub: #ded7f5;
+
+      /* 粉彩閃卡色系 */
+      --pink-bg: #ffd6e0;
+      --pink-accent: #e6456b;
+      --blue-bg: #cdeeff;
+      --blue-accent: #1a7fd4;
+      --mint-bg: #ccf7e2;
+      --mint-accent: #128a5e;
+      --yellow-bg: #fff2b2;
+      --yellow-accent: #b88200;
+      --lavender-bg: #e7dbff;
+      --lavender-accent: #6c3ce0;
+      --cream-bg: #fffdf7;
+
+      /* 邊框與手帳硬陰影 */
+      --border-w: 2.5px;
+      --border-color: #181326;
+      --shadow-card: 6px 6px 0 var(--border-color);
+      --shadow-sm: 3px 3px 0 var(--border-color);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+
+      /* 響應式大螢幕與手機兼顧字級（大螢幕投影內文 >= 18px） */
+      --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", system-ui, -apple-system, sans-serif;
+      --font-mono: "Cascadia Code", "Consolas", "SFMono-Regular", monospace;
+      --fs-hero: clamp(2.1rem, 4.8vw, 3.6rem);
+      --fs-h2: clamp(1.5rem, 3vw, 2.2rem);
+      --fs-h3: clamp(1.2rem, 2.2vw, 1.5rem);
+      --fs-body: clamp(1.05rem, 1.4vw, 1.2rem);
+      --fs-small: clamp(0.92rem, 1.1vw, 1rem);
+    }
+
+    /* ==========================================================================
+       2. BASE & DOT-GRID CANVAS
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 96px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: var(--fs-body);
+      line-height: 1.7;
+      color: var(--ink-body);
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--bg-dot) 1.8px, transparent 1.8px);
+      background-size: 24px 24px;
+      overflow-x: clip;
+    }
+
+    img, svg {
+      max-width: 100%;
+      display: block;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3.5px solid #ffdf40;
+      outline-offset: 3px;
+    }
+
+    /* 跳過導覽列（無障礙鍵盤友善） */
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 200;
+      background: var(--yellow-bg);
+      color: var(--ink-dark);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-pill);
+      padding: 8px 18px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+    .skip-link:focus { top: 14px; }
+
+    /* ==========================================================================
+       3. STICKY HEADER & SCROLL PROGRESS INDICATOR
+       ========================================================================== */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: rgba(31, 27, 46, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: var(--border-w) solid #3d355d;
+    }
+
+    .top-nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-light);
+      font-weight: 900;
+      font-size: 1.05rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--border-color);
+      background: var(--cream-bg);
+      color: var(--ink-dark);
+      font-weight: 800;
+      font-size: 0.95rem;
+      text-decoration: none;
+      box-shadow: 2px 2px 0 var(--border-color);
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+
+    .nav-pill:hover {
+      transform: translate(-1px, -1px);
+      background: var(--blue-bg);
+    }
+
+    .nav-pill.is-active {
+      background: var(--yellow-bg);
+      box-shadow: 3px 3px 0 #ff6b8b;
+    }
+
+    .nav-pill-num {
+      display: inline-grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--ink-dark);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 900;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost-print {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      border: 2px solid #7d73a3;
+      background: transparent;
+      color: var(--ink-light);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .btn-ghost-print:hover {
+      background: #352e52;
+      border-color: var(--yellow-bg);
+    }
+
+    @media (max-width: 680px) {
+      .top-nav-inner {
+        padding: 8px 12px;
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+      .nav-brand {
+        font-size: 0.92rem;
+      }
+      .nav-pills {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+      }
+      .nav-pills::-webkit-scrollbar { display: none; }
+      .nav-pill {
+        flex-shrink: 0;
+        padding: 5px 10px;
+        font-size: 0.85rem;
+      }
+      .nav-actions { display: none; }
+    }
+
+    /* 捲動進度條（原生 CSS Scroll-Driven Animation + JS 降級） */
+    .progress-track {
+      height: 7px;
+      width: 100%;
+      background: #2f2847;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      background: repeating-linear-gradient(
+        -45deg,
+        #ff6b8b 0px,
+        #ff6b8b 10px,
+        #ffd166 10px,
+        #ffd166 20px
+      );
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @supports (animation-timeline: scroll()) {
+        @keyframes grow-progress {
+          from { transform: scaleX(0); }
+          to { transform: scaleX(1); }
+        }
+        .progress-fill {
+          animation: grow-progress auto linear;
+          animation-timeline: scroll(root);
+        }
+      }
+    }
+
+    /* ==========================================================================
+       4. PAGE CONTAINER & SCRAPBOOK CARD PRIMITIVES
+       ========================================================================== */
+    .deck-main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 36px 20px 110px;
+      display: flex;
+      flex-direction: column;
+      gap: 52px;
+    }
+
+    .scrap-card {
+      position: relative;
+      background: var(--cream-bg);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: clamp(22px, 3.2vw, 38px);
+    }
+
+    .scrap-card--dark {
+      background: var(--bg-surface);
+      color: var(--ink-light);
+      border-color: #5c5087;
+      box-shadow: 6px 6px 0 #0e0b18;
+    }
+
+    .theme-pink { background: var(--pink-bg); }
+    .theme-blue { background: var(--blue-bg); }
+    .theme-mint { background: var(--mint-bg); }
+    .theme-yellow { background: var(--yellow-bg); }
+    .theme-lavender { background: var(--lavender-bg); }
+    .theme-cream { background: var(--cream-bg); }
+
+    /* 半透明紙膠帶裝飾（Washi Tape） */
+    .washi-tape {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 118px;
+      height: 24px;
+      border-radius: 3px;
+      opacity: 0.88;
+      border: 1.5px dashed rgba(24, 19, 38, 0.35);
+      pointer-events: none;
+    }
+    .washi-tape--green { background: rgba(114, 232, 180, 0.85); }
+    .washi-tape--yellow { background: rgba(255, 224, 102, 0.88); transform: translateX(-50%) rotate(2.2deg); }
+    .washi-tape--pink { background: rgba(255, 148, 178, 0.85); transform: translateX(-50%) rotate(-1.5deg); }
+    .washi-tape--blue { background: rgba(128, 207, 255, 0.85); transform: translateX(-50%) rotate(1.8deg); }
+
+    /* ==========================================================================
+       5. HERO SECTION
+       ========================================================================== */
+    .hero-card {
+      text-align: center;
+      padding-top: 46px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 18px;
+      border-radius: var(--radius-pill);
+      background: var(--yellow-bg);
+      color: var(--ink-dark);
+      border: var(--border-w) solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      font-weight: 900;
+      font-size: var(--fs-small);
+      margin-bottom: 18px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 24px;
+      text-align: left;
+    }
+
+    @media (max-width: 760px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hero-mascot { margin: 0 auto; }
+    }
+
+    .sticker-title {
+      margin: 0 0 12px;
+      font-size: var(--fs-hero);
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .sticker-word {
+      display: inline-block;
+      padding: 2px 10px;
+      margin: 2px 3px;
+      border-radius: 12px;
+      border: var(--border-w) solid var(--border-color);
+      box-shadow: 3px 3px 0 var(--border-color);
+      color: var(--ink-dark);
+    }
+
+    .hero-subtitle {
+      margin: 0 0 16px;
+      font-size: clamp(1.15rem, 2vw, 1.45rem);
+      font-weight: 700;
+      color: var(--ink-light);
+    }
+
+    .hero-meta {
+      margin: 0;
+      font-size: var(--fs-small);
+      color: var(--ink-light-sub);
+    }
+
+    .hero-mascot {
+      width: 148px;
+      flex-shrink: 0;
+    }
+
+    .reflection-box {
+      margin-top: 26px;
+      padding: 20px 24px;
+      border-radius: var(--radius-md);
+      background: var(--cream-bg);
+      color: var(--ink-dark);
+      border: var(--border-w) solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+    }
+
+    .reflection-title {
+      margin: 0 0 10px;
+      font-size: var(--fs-h3);
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .reflection-list {
+      margin: 0;
+      padding-left: 1.3em;
+    }
+
+    .roadmap-row {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .roadmap-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      border: var(--border-w) solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      font-weight: 900;
+      text-decoration: none;
+      color: var(--ink-dark);
+      transition: transform 0.14s ease;
+    }
+    .roadmap-btn:hover { transform: translate(-2px, -2px); }
+
+    /* ==========================================================================
+       6. STATION HEADER & BLOCKS
+       ========================================================================== */
+    .station-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 2.5px dashed rgba(24, 19, 38, 0.28);
+    }
+
+    .station-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .station-num-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--ink-dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.45rem;
+      font-weight: 900;
+      flex-shrink: 0;
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    .station-title {
+      margin: 0;
+      font-size: var(--fs-h2);
+      font-weight: 900;
+      color: var(--ink-dark);
+      line-height: 1.25;
+    }
+
+    .station-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      background: #fff;
+      border: 2px solid var(--border-color);
+      font-weight: 800;
+      font-size: var(--fs-small);
+    }
+
+    .station-blocks {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .block-heading {
+      margin: 0 0 12px;
+      font-size: var(--fs-h3);
+      font-weight: 900;
+      color: var(--ink-dark);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* A 先懂 → B 動手 → C 帶走 卡片網格（形狀＋字母雙重標記，不只靠顏色） */
+    .abc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .mini-card {
+      background: #fff;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 18px 20px;
+    }
+
+    .mini-card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .shape-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 11px;
+      border-radius: 10px;
+      border: 2px solid var(--border-color);
+      font-weight: 900;
+      font-size: 0.9rem;
+      color: var(--ink-dark);
+      white-space: nowrap;
+    }
+
+    .mini-card h4 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--ink-dark);
+    }
+
+    .mini-card p, .mini-card ul {
+      margin: 0;
+      font-size: var(--fs-body);
+    }
+
+    .mini-card ul {
+      padding-left: 1.25em;
+    }
+
+    /* 階梯步驟條（例如 5 句說數學鷹架 / 4 階段教學推進） */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+    }
+
+    .step-card {
+      background: #fff;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+      position: relative;
+    }
+
+    .step-circle {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      font-weight: 900;
+      margin-bottom: 8px;
+      background: var(--yellow-bg);
+    }
+
+    .step-card h4 {
+      margin: 0 0 6px;
+      font-size: 1.08rem;
+      font-weight: 900;
+    }
+
+    .step-card p {
+      margin: 0;
+      font-size: var(--fs-small);
+      color: var(--ink-muted);
+    }
+
+    /* 一鍵複製提示詞框 */
+    .prompt-box {
+      background: #fff;
+      border: 2.5px dashed var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .prompt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .prompt-label {
+      font-weight: 900;
+      font-size: 1.05rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .prompt-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-tactile {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--border-color);
+      background: var(--yellow-bg);
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 900;
+      text-decoration: none;
+      box-shadow: 2.5px 2.5px 0 var(--border-color);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    .btn-tactile:hover {
+      transform: translate(-1px, -1px);
+      background: var(--mint-bg);
+    }
+
+    .btn-tactile:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--border-color);
+    }
+
+    .btn-tactile.is-copied {
+      background: var(--mint-bg);
+    }
+
+    .prompt-code {
+      margin: 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #f6f3ff;
+      border: 1.5px solid #d2c8f0;
+      font-family: var(--font-mono);
+      font-size: 0.98rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--ink-dark);
+    }
+
+    /* 可點擊放大圖片／圖解燈箱卡片 */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .gallery-card {
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      background: #fff;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.14s ease;
+    }
+
+    .gallery-card:hover { transform: translate(-2px, -2px); }
+
+    .gallery-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 10px;
+      border: 2px solid var(--border-color);
+      background: #f8f5ff;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 8px;
+    }
+
+    .gallery-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .gallery-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 800;
+      font-size: var(--fs-small);
+      color: var(--ink-dark);
+    }
+
+    /* 橫向滑動簡報預覽列（Carousel） */
+    .carousel-wrap {
+      position: relative;
+    }
+
+    .carousel-controls {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .carousel-strip {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 6px 4px 16px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--ink-dark) rgba(24, 19, 38, 0.12);
+    }
+
+    .carousel-slide {
+      flex: 0 0 min(320px, 82vw);
+      scroll-snap-align: start;
+      background: #fff;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .carousel-page-tag {
+      align-self: flex-start;
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--lavender-bg);
+      border: 1.5px solid var(--border-color);
+      font-size: 0.82rem;
+      font-weight: 900;
+    }
+
+    /* 互動翻卡／即時揭曉檢核元件 */
+    .reveal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .reveal-card {
+      background: #fff;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      padding: 16px 18px;
+    }
+
+    .reveal-q {
+      font-weight: 900;
+      margin: 0 0 10px;
+    }
+
+    .reveal-a {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--mint-bg);
+      border: 2px solid var(--border-color);
+      font-weight: 700;
+    }
+
+    .reveal-a[hidden] { display: none; }
+
+    /* 安全與個資護欄卡片 */
+    .guardrails-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .guard-item {
+      background: #fff;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .guard-icon {
+      font-size: 1.35rem;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       7. FOOTER SUMMARY
+       ========================================================================== */
+    .deck-footer {
+      text-align: center;
+    }
+
+    .footer-privacy {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      background: var(--yellow-bg);
+      color: var(--ink-dark);
+      border: var(--border-w) solid var(--border-color);
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .footer-credit {
+      margin: 18px 0 0;
+      color: var(--ink-light-sub);
+      font-size: var(--fs-small);
+    }
+
+    /* ==========================================================================
+       8. FLOATING CLASSROOM COUNTDOWN TIMER
+       ========================================================================== */
+    .timer-fab {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 95;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: var(--border-w) solid var(--border-color);
+      background: var(--lavender-bg);
+      color: var(--ink-dark);
+      box-shadow: 4px 4px 0 var(--border-color);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 1.65rem;
+      transition: transform 0.14s ease;
+    }
+    .timer-fab:hover { transform: scale(1.06); }
+    .timer-fab.is-running { background: var(--pink-bg); }
+
+    .timer-panel {
+      position: fixed;
+      right: 22px;
+      bottom: 98px;
+      z-index: 96;
+      width: min(320px, calc(100vw - 32px));
+      background: var(--cream-bg);
+      color: var(--ink-dark);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 18px;
+    }
+    .timer-panel[hidden] { display: none; }
+
+    .timer-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 2.8rem;
+      font-weight: 900;
+      text-align: center;
+      padding: 10px;
+      margin: 8px 0 12px;
+      border-radius: 14px;
+      background: var(--bg-canvas);
+      color: #fff2b2;
+      border: var(--border-w) solid var(--border-color);
+    }
+
+    .timer-presets, .timer-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    /* ==========================================================================
+       9. NATIVE MODAL LIGHTBOX (<dialog>) — Modern Web Guidance Compliant
+       ========================================================================== */
+    dialog.lightbox-dialog {
+      padding: 0;
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      background: var(--cream-bg);
+      color: var(--ink-dark);
+      width: min(860px, calc(100vw - 28px));
+      max-height: calc(100vh - 40px);
+      overflow: auto;
+    }
+
+    dialog.lightbox-dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog.lightbox-dialog::backdrop {
+      background: rgba(16, 12, 28, 0.78);
+      backdrop-filter: blur(3px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .lightbox-inner {
+      padding: 20px 24px 24px;
+    }
+
+    .lightbox-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .lightbox-title {
+      margin: 0;
+      font-size: 1.3rem;
+      font-weight: 900;
+    }
+
+    .lightbox-stage {
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: #fff;
+      padding: 14px;
+      display: grid;
+      place-items: center;
+    }
+
+    .lightbox-stage img, .lightbox-stage svg {
+      max-height: 62vh;
+      width: auto;
+    }
+
+    .lightbox-note {
+      margin: 12px 0 0;
+      font-size: var(--fs-small);
+      color: var(--ink-muted);
+    }
+
+    /* ==========================================================================
+       10. PRINT / SAVE-AS-PDF STYLES (@media print)
+       ========================================================================== */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #111111 !important;
+        font-size: 12pt !important;
+        line-height: 1.55;
+      }
+
+      .top-nav,
+      .timer-fab,
+      .timer-panel,
+      .carousel-controls,
+      .btn-copy-prompt,
+      .btn-reveal-toggle,
+      .skip-link,
+      dialog {
+        display: none !important;
+      }
+
+      .deck-main {
+        max-width: 100%;
+        padding: 0;
+        gap: 18px;
+      }
+
+      .scrap-card,
+      .scrap-card--dark {
+        background: #ffffff !important;
+        color: #111111 !important;
+        border: 1.5pt solid #222222 !important;
+        box-shadow: none !important;
+        padding: 14pt !important;
+        break-inside: avoid;
+      }
+
+      .hero-subtitle,
+      .hero-meta,
+      .footer-credit {
+        color: #222222 !important;
+      }
+
+      .washi-tape { display: none !important; }
+
+      .mini-card,
+      .step-card,
+      .gallery-card,
+      .reveal-card,
+      .guard-item,
+      .prompt-box {
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+
+      /* 列印時自動展開所有翻卡解答，讓講義自足 */
+      .reveal-a[hidden] {
+        display: block !important;
+      }
+
+      /* 列印時將橫向預覽列展開成網格 */
+      .carousel-strip {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr);
+        overflow: visible !important;
+        gap: 10pt;
+      }
+
+      .carousel-slide {
+        flex: none !important;
+        width: auto !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#deckMain">跳到主要簡報內容</a>
+
+  <!-- 頂部固定導覽列 + 捲動進度條 -->
+  <header class="top-nav" id="topNav">
+    <div class="top-nav-inner">
+      <a class="nav-brand" href="#hero" id="navBrand">📒 互動簡報</a>
+      <nav class="nav-pills" id="navPills" aria-label="分站導覽"></nav>
+      <div class="nav-actions">
+        <button type="button" class="btn-ghost-print" id="btnPrint" title="列印或另存為靜態 PDF 講義">
+          🖨️ 列印 / 存 PDF
+        </button>
+      </div>
+    </div>
+    <div class="progress-track" aria-hidden="true">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </header>
+
+  <!-- 主要內容容器（完全由下方 DECK_DATA 自動渲染） -->
+  <main class="deck-main" id="deckMain"></main>
+
+  <!-- 課堂倒數計時器浮動鈕與面板 -->
+  <button
+    type="button"
+    class="timer-fab"
+    id="timerFab"
+    aria-label="開啟課堂倒數計時器"
+    aria-expanded="false"
+    aria-controls="timerPanel"
+    title="課堂倒數計時器"
+  >⏱️</button>
+
+  <section class="timer-panel" id="timerPanel" aria-label="課堂倒數計時器" hidden>
+    <div class="timer-panel-head">
+      <strong>⏱️ 課堂倒數計時器</strong>
+      <button type="button" class="btn-tactile" id="timerCloseBtn" style="padding:4px 10px;font-size:0.85rem;">關閉</button>
+    </div>
+    <div class="timer-display" id="timerDisplay" aria-live="polite">03:00</div>
+    <div class="timer-presets">
+      <button type="button" class="btn-tactile" data-seconds="60">1 分</button>
+      <button type="button" class="btn-tactile" data-seconds="180">3 分</button>
+      <button type="button" class="btn-tactile" data-seconds="300">5 分</button>
+      <button type="button" class="btn-tactile" data-seconds="600">10 分</button>
+    </div>
+    <div class="timer-controls">
+      <button type="button" class="btn-tactile" id="timerStartBtn">▶ 開始</button>
+      <button type="button" class="btn-tactile" id="timerResetBtn">↺ 重設</button>
+    </div>
+  </section>
+
+  <!-- 原生 <dialog> 圖片／圖解放大燈箱 -->
+  <dialog class="lightbox-dialog" id="lightboxDialog" closedby="any" aria-labelledby="lightboxTitle">
+    <div class="lightbox-inner">
+      <div class="lightbox-head">
+        <h1 class="lightbox-title" id="lightboxTitle">圖解預覽</h1>
+        <form method="dialog">
+          <button type="submit" class="btn-tactile" autofocus>✕ 關閉</button>
+        </form>
+      </div>
+      <div class="lightbox-stage" id="lightboxStage"></div>
+      <p class="lightbox-note" id="lightboxNote"></p>
+    </div>
+  </dialog>
+
+  <script>
+    /* ==========================================================================
+       ✏️ 只要改這裡：DECK_DATA 簡報內容資料層
+       --------------------------------------------------------------------------
+       下次製作新簡報時，只需修改這個物件內的文字、分站與提示詞，
+       完全不需要動到上方的 CSS 或下方的渲染引擎！
+       ========================================================================== */
+    const DECK_DATA = {
+      meta: {
+        pageTitle: "手帳風互動簡報模板｜AI 協作教學示例",
+        brandLabel: "📒 AI 協作教學模板",
+        badge: "互動教學簡報模板 ｜ 離線單檔・投影手機雙用",
+        presenter: "主講者：林敬修 老師（範例資料，請自行替換）",
+        eventInfo: "適用場景：教師研習・公開授課・課後共備自學",
+        privacyReminder: "🔒 課堂提醒：學生真實姓名、座號照片與個資不直接輸入公開 AI 工具；AI 產出由老師做最後專業把關。"
+      },
+
+      hero: {
+        // 貼紙風彩色分段大標題（每段可配不同粉彩色）
+        stickerTitle: [
+          { text: "AI", bg: "#ffd6e0" },
+          { text: "幫幫忙", bg: "#fff2b2" },
+          { text: "互動簡報模板", bg: "#cdeeff" }
+        ],
+        subtitle: "左看觀念、點開圖解、一鍵複製提示詞——台上能投影、台下掃 QR 就能學",
+        reflectionTitle: "💡 開場想一想，再出發",
+        reflections: [
+          "如果這場研習只有 90 分鐘，學員帶走哪「一個馬上能用」的工具最有感？",
+          "把內容放進這份垂直捲動互動網頁，怎麼讓現場投影與課後回看都一目了然？"
+        ]
+      },
+
+      // 各分站陣列（可自由增減站數，導覽列與頁尾跳轉鈕會自動同步生成）
+      stations: [
+        {
+          id: "station-1",
+          num: "1",
+          shortTitle: "說觀念",
+          title: "第一站：把抽象概念變好懂",
+          tag: "🎯 鷹架設計",
+          theme: "theme-pink",
+          tape: "washi-tape--yellow",
+          blocks: [
+            {
+              type: "abc-grid",
+              heading: "📌 本站三步節奏（形狀＋文字雙重識別）",
+              items: [
+                { badge: "▲ A 先懂", badgeBg: "#fff2b2", title: "為什麼要分站設計？", text: "一頁只塞一個教學重點，降低現場認知負荷，讓老師講得順、學生跟得上。" },
+                { badge: "● B 動手", badgeBg: "#cdeeff", title: "套用五步驟鷹架", text: "將解題或思考歷程拆成固定句型，學生照著卡片就能完整說出想法。" },
+                { badge: "★ C 帶走", badgeBg: "#ccf7e2", title: "可重複使用模板", text: "這份網頁就是單一 HTML 檔，隨身碟離線雙擊即播，也能直接放 GitHub Pages。" }
+              ]
+            },
+            {
+              type: "steps",
+              heading: "🗣️ 五步口說鷹架範例（可改為任何教學流程）",
+              steps: [
+                { num: "①", title: "題目", desc: "這題要我們求什麼？先用自己的話重述。" },
+                { num: "②", title: "已知", desc: "題目已經給了哪些數字或條件？" },
+                { num: "③", title: "做法", desc: "我決定先算什麼、再算什麼？為什麼？" },
+                { num: "④", title: "答案", desc: "算出來的結果與單位是什麼？" },
+                { num: "⑤", title: "檢查", desc: "把答案放回題目裡，合理嗎？" }
+              ]
+            },
+            {
+              type: "reveal",
+              heading: "🧠 課堂即時揭曉互動（點擊翻開答案）",
+              items: [
+                {
+                  question: "Q1：為什麼這個模板堅持「零外部 CDN」？",
+                  answer: "因為教室與研習場地常遇到 Wi-Fi 壅塞或斷網限制；零外部相依能保證雙擊單檔 100% 離線正常顯示。"
+                },
+                {
+                  question: "Q2：如何兼顧色覺差異觀眾與老舊投影機？",
+                  answer: "不只靠顏色區分資訊，同時加上形狀（▲ ● ★）、編號（① ② ③）與高對比深色邊框。"
+                }
+              ]
+            }
+          ]
+        },
+
+        {
+          id: "station-2",
+          num: "2",
+          shortTitle: "提示詞與圖解",
+          title: "第二站：一鍵複製提示詞 ＋ 燈箱放大圖解",
+          tag: "⚡ 現場實作",
+          theme: "theme-blue",
+          tape: "washi-tape--green",
+          blocks: [
+            {
+              type: "prompt-box",
+              label: "📋 課堂可直接複製的提示詞範例",
+              linkLabel: "開啟外部工具 ↗",
+              linkUrl: "https://example.com",
+              promptText: "請扮演國小數學教學輔導員，針對「四年級角度測量（內圈與外圈刻度判讀）」設計 3 題循序漸進的口說引導題。\n每題包含：\n1. 生活化情境題目\n2. 學生常見迷思（例如看錯內外圈）\n3. 老師可以追問的一句關鍵提問"
+            },
+            {
+              type: "gallery",
+              heading: "🔍 點擊卡片可開啟原生燈箱放大（支援 Esc 與點背景關閉）",
+              items: [
+                {
+                  title: "內嵌 SVG 教學圖解範例（量角器內外圈判讀）",
+                  caption: "點我看大圖 🔍",
+                  note: "可直接放入內嵌 SVG，或改用相對路徑圖片／Base64 圖檔，離線也能高清縮放。",
+                  // 支援 svgHtml（內嵌向量）或 imgSrc（圖片路徑/base64）
+                  svgHtml: `
+                    <svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="量角器 40 度與 140 度判讀示意圖">
+                      <rect width="360" height="200" rx="14" fill="#fffdf7"/>
+                      <path d="M 40 165 A 140 140 0 0 1 320 165 Z" fill="#cdeeff" stroke="#181326" stroke-width="3"/>
+                      <path d="M 85 165 A 95 95 0 0 1 275 165 Z" fill="#fffdf7" stroke="#181326" stroke-width="2" stroke-dasharray="5 4"/>
+                      <line x1="180" y1="165" x2="310" y2="165" stroke="#181326" stroke-width="4"/>
+                      <line x1="180" y1="165" x2="285" y2="77" stroke="#e6456b" stroke-width="4.5"/>
+                      <circle cx="180" cy="165" r="6" fill="#181326"/>
+                      <path d="M 225 165 A 45 45 0 0 0 214 136" fill="none" stroke="#e6456b" stroke-width="3.5"/>
+                      <rect x="234" y="114" width="62" height="28" rx="8" fill="#fff2b2" stroke="#181326" stroke-width="2"/>
+                      <text x="265" y="133" text-anchor="middle" font-size="16" font-weight="900" fill="#181326">40° ✓</text>
+                      <rect x="70" y="64" width="76" height="28" rx="8" fill="#ffd6e0" stroke="#181326" stroke-width="2"/>
+                      <text x="108" y="83" text-anchor="middle" font-size="14" font-weight="900" fill="#181326">140° ✗</text>
+                      <text x="180" y="190" text-anchor="middle" font-size="13" font-weight="800" fill="#4b4363">從右側 0° 起算 → 看內圈刻度（銳角小於 90°）</text>
+                    </svg>
+                  `
+                },
+                {
+                  title: "教學流程架構圖範例（備課 → 共備 → 上課）",
+                  caption: "點我看大圖 🔍",
+                  note: "適合放課本截圖、學習單掃描圖或概念關聯圖，現場投影時點一下即可全螢幕聚焦講解。",
+                  svgHtml: `
+                    <svg viewBox="0 0 360 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三階段教學流程示意圖">
+                      <rect width="360" height="200" rx="14" fill="#fffdf7"/>
+                      <rect x="18" y="55" width="92" height="86" rx="14" fill="#ffd6e0" stroke="#181326" stroke-width="2.5"/>
+                      <text x="64" y="92" text-anchor="middle" font-size="17" font-weight="900" fill="#181326">1 備料</text>
+                      <text x="64" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#4b4363">提供原始素材</text>
+                      <text x="123" y="104" text-anchor="middle" font-size="22" font-weight="900" fill="#181326">→</text>
+                      <rect x="135" y="55" width="92" height="86" rx="14" fill="#fff2b2" stroke="#181326" stroke-width="2.5"/>
+                      <text x="181" y="92" text-anchor="middle" font-size="17" font-weight="900" fill="#181326">2 對焦</text>
+                      <text x="181" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#4b4363">確認分站互動</text>
+                      <text x="240" y="104" text-anchor="middle" font-size="22" font-weight="900" fill="#181326">→</text>
+                      <rect x="252" y="55" width="92" height="86" rx="14" fill="#ccf7e2" stroke="#181326" stroke-width="2.5"/>
+                      <text x="298" y="92" text-anchor="middle" font-size="17" font-weight="900" fill="#181326">3 套版</text>
+                      <text x="298" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#4b4363">單檔即刻上線</text>
+                    </svg>
+                  `
+                }
+              ]
+            }
+          ]
+        },
+
+        {
+          id: "station-3",
+          num: "3",
+          shortTitle: "共備預覽與守則",
+          title: "第三站：橫向簡報預覽列 ＋ 課堂安全護欄",
+          tag: "🎒 帶走就能用",
+          theme: "theme-mint",
+          tape: "washi-tape--pink",
+          blocks: [
+            {
+              type: "carousel",
+              heading: "🎞️ 橫向滑動預覽列（適合放單元對照、案例卡片或投影片縮圖）",
+              slides: [
+                { tag: "Slide 01", title: "封面：單元核心問題", body: "用一個生活提問開場，30 秒抓住學生注意力。" },
+                { tag: "Slide 02", title: "三版本課本對照", body: "快速比較康軒、翰林、南一的鋪陳順序與關鍵例題。" },
+                { tag: "Slide 03", title: "常見迷思診斷", body: "先抓出學生最容易錯的 2 個卡點，設計對照例題。" },
+                { tag: "Slide 04", title: "課堂收斂與延伸", body: "安排 3 分鐘口說總結（可點右下角 ⏱️ 倒數計時）。" }
+              ]
+            },
+            {
+              type: "guardrails",
+              heading: "🛡️ 課堂實務護欄（非純色標記）",
+              items: [
+                { icon: "✅", title: "先用測試區演練", desc: "正式進班前先自己跑一次連結與離線檔，確認投影比例與字級。" },
+                { icon: "🔒", title: "不露臉、用座號", desc: "公開分享或錄影場次，作品與範例一律去識別化。" },
+                { icon: "👩‍🏫", title: "老師最後把關", desc: "AI 負責加速備課與排版，教學專業判斷永遠由老師掌握。" }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    /* ==========================================================================
+       ⚙️ 渲染與互動引擎（一般套版無需修改以下程式碼）
+       ========================================================================== */
+    const esc = (str) =>
+      String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    function renderMascotSVG() {
+      return `
+        <svg class="hero-mascot" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="可愛教學機器人吉祥物">
+          <rect x="30" y="34" width="100" height="86" rx="22" fill="#cdeeff" stroke="#181326" stroke-width="3.5"/>
+          <line x1="80" y1="34" x2="80" y2="16" stroke="#181326" stroke-width="3.5"/>
+          <circle cx="80" cy="14" r="7" fill="#fff2b2" stroke="#181326" stroke-width="3"/>
+          <rect x="44" y="50" width="72" height="44" rx="12" fill="#181326"/>
+          <path d="M 58 72 Q 64 62 70 72" fill="none" stroke="#fff2b2" stroke-width="4" stroke-linecap="round"/>
+          <path d="M 90 72 Q 96 62 102 72" fill="none" stroke="#fff2b2" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="52" cy="83" r="4" fill="#ff8fab"/>
+          <circle cx="108" cy="83" r="4" fill="#ff8fab"/>
+          <rect x="52" y="102" width="56" height="10" rx="5" fill="#ccf7e2" stroke="#181326" stroke-width="2.5"/>
+          <rect x="48" y="122" width="64" height="24" rx="10" fill="#ffd6e0" stroke="#181326" stroke-width="3"/>
+          <text x="80" y="139" text-anchor="middle" font-size="13" font-weight="900" fill="#181326">READY!</text>
+        </svg>
+      `;
+    }
+
+    function renderBlock(block, stationIdx, blockIdx) {
+      if (block.type === "abc-grid") {
+        return `
+          <div>
+            ${block.heading ? `<h3 class="block-heading">${esc(block.heading)}</h3>` : ""}
+            <div class="abc-grid">
+              ${block.items.map((item) => `
+                <article class="mini-card">
+                  <div class="mini-card-head">
+                    <span class="shape-badge" style="background:${esc(item.badgeBg || "#fff2b2")}">${esc(item.badge)}</span>
+                    <h4>${esc(item.title)}</h4>
+                  </div>
+                  <p>${esc(item.text)}</p>
+                </article>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (block.type === "steps") {
+        return `
+          <div>
+            ${block.heading ? `<h3 class="block-heading">${esc(block.heading)}</h3>` : ""}
+            <div class="steps-grid">
+              ${block.steps.map((s) => `
+                <article class="step-card">
+                  <div class="step-circle" aria-hidden="true">${esc(s.num)}</div>
+                  <h4>${esc(s.title)}</h4>
+                  <p>${esc(s.desc)}</p>
+                </article>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (block.type === "prompt-box") {
+        const pid = `prompt-${stationIdx}-${blockIdx}`;
+        return `
+          <div class="prompt-box">
+            <div class="prompt-header">
+              <span class="prompt-label">${esc(block.label)}</span>
+              <div class="prompt-actions">
+                <button type="button" class="btn-tactile btn-copy-prompt" data-target="${pid}">📋 複製提示詞</button>
+                ${block.linkUrl ? `<a class="btn-tactile" href="${esc(block.linkUrl)}" target="_blank" rel="noopener noreferrer">${esc(block.linkLabel || "前往連結 ↗")}</a>` : ""}
+              </div>
+            </div>
+            <pre class="prompt-code" id="${pid}">${esc(block.promptText)}</pre>
+          </div>
+        `;
+      }
+
+      if (block.type === "gallery") {
+        return `
+          <div>
+            ${block.heading ? `<h3 class="block-heading">${esc(block.heading)}</h3>` : ""}
+            <div class="gallery-grid">
+              ${block.items.map((g, gi) => {
+                const gid = `gal-${stationIdx}-${blockIdx}-${gi}`;
+                return `
+                  <button type="button" class="gallery-card" data-gallery-id="${gid}">
+                    <div class="gallery-thumb">
+                      ${g.imgSrc ? `<img src="${esc(g.imgSrc)}" alt="${esc(g.title)}" />` : (g.svgHtml || "")}
+                    </div>
+                    <div class="gallery-caption">
+                      <span>${esc(g.title)}</span>
+                      <span class="shape-badge" style="background:#fff2b2">${esc(g.caption || "放大 🔍")}</span>
+                    </div>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (block.type === "carousel") {
+        const cid = `carousel-${stationIdx}-${blockIdx}`;
+        return `
+          <div class="carousel-wrap">
+            ${block.heading ? `<h3 class="block-heading">${esc(block.heading)}</h3>` : ""}
+            <div class="carousel-controls">
+              <button type="button" class="btn-tactile" data-carousel-prev="${cid}" aria-label="往左捲動">← 上一張</button>
+              <button type="button" class="btn-tactile" data-carousel-next="${cid}" aria-label="往右捲動">下一張 →</button>
+            </div>
+            <div class="carousel-strip" id="${cid}" tabindex="0" aria-label="橫向簡報預覽列">
+              ${block.slides.map((sl) => `
+                <article class="carousel-slide">
+                  <span class="carousel-page-tag">${esc(sl.tag)}</span>
+                  <h4 style="margin:4px 0 0;font-size:1.12rem;font-weight:900;">${esc(sl.title)}</h4>
+                  <p style="margin:0;font-size:0.98rem;">${esc(sl.body)}</p>
+                </article>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (block.type === "reveal") {
+        return `
+          <div>
+            ${block.heading ? `<h3 class="block-heading">${esc(block.heading)}</h3>` : ""}
+            <div class="reveal-grid">
+              ${block.items.map((item, ri) => {
+                const rid = `reveal-${stationIdx}-${blockIdx}-${ri}`;
+                return `
+                  <article class="reveal-card">
+                    <p class="reveal-q">${esc(item.question)}</p>
+                    <button type="button" class="btn-tactile btn-reveal-toggle" aria-expanded="false" aria-controls="${rid}">
+                      👀 點擊揭曉答案
+                    </button>
+                    <div class="reveal-a" id="${rid}" hidden>${esc(item.answer)}</div>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      if (block.type === "guardrails") {
+        return `
+          <div>
+            ${block.heading ? `<h3 class="block-heading">${esc(block.heading)}</h3>` : ""}
+            <div class="guardrails-grid">
+              ${block.items.map((item) => `
+                <div class="guard-item">
+                  <span class="guard-icon" aria-hidden="true">${esc(item.icon)}</span>
+                  <div>
+                    <strong style="display:block;margin-bottom:3px;">${esc(item.title)}</strong>
+                    <span style="font-size:0.95rem;">${esc(item.desc)}</span>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      return "";
+    }
+
+    function renderDeck() {
+      document.title = DECK_DATA.meta.pageTitle;
+      document.getElementById("navBrand").textContent = DECK_DATA.meta.brandLabel;
+
+      const navPills = document.getElementById("navPills");
+      navPills.innerHTML = DECK_DATA.stations.map((st) => `
+        <a class="nav-pill" href="#${esc(st.id)}" data-station-link="${esc(st.id)}">
+          <span class="nav-pill-num">${esc(st.num)}</span>
+          <span>${esc(st.shortTitle)}</span>
+        </a>
+      `).join("");
+
+      const heroHtml = `
+        <section class="scrap-card scrap-card--dark hero-card" id="hero">
+          <div class="washi-tape washi-tape--blue" aria-hidden="true"></div>
+          <div class="hero-badge">${esc(DECK_DATA.meta.badge)}</div>
+          <div class="hero-grid">
+            <div>
+              <h1 class="sticker-title">
+                ${DECK_DATA.hero.stickerTitle.map((w) =>
+                  `<span class="sticker-word" style="background:${esc(w.bg)}">${esc(w.text)}</span>`
+                ).join("")}
+              </h1>
+              <p class="hero-subtitle">${esc(DECK_DATA.hero.subtitle)}</p>
+              <p class="hero-meta">${esc(DECK_DATA.meta.presenter)} ｜ ${esc(DECK_DATA.meta.eventInfo)}</p>
+            </div>
+            ${renderMascotSVG()}
+          </div>
+
+          ${DECK_DATA.hero.reflections?.length ? `
+            <div class="reflection-box">
+              <h2 class="reflection-title">${esc(DECK_DATA.hero.reflectionTitle)}</h2>
+              <ul class="reflection-list">
+                ${DECK_DATA.hero.reflections.map((q) => `<li>${esc(q)}</li>`).join("")}
+              </ul>
+            </div>
+          ` : ""}
+
+          <div class="roadmap-row" aria-label="快速跳轉分站">
+            ${DECK_DATA.stations.map((st) => `
+              <a class="roadmap-btn ${esc(st.theme)}" href="#${esc(st.id)}">
+                <span>${esc(st.num)} ${esc(st.shortTitle)}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            `).join("")}
+          </div>
+        </section>
+      `;
+
+      const stationsHtml = DECK_DATA.stations.map((st, sIdx) => `
+        <section class="scrap-card ${esc(st.theme)}" id="${esc(st.id)}" data-station-section="${esc(st.id)}">
+          <div class="washi-tape ${esc(st.tape || "washi-tape--yellow")}" aria-hidden="true"></div>
+          <header class="station-header">
+            <div class="station-title-wrap">
+              <div class="station-num-badge" aria-hidden="true">${esc(st.num)}</div>
+              <h2 class="station-title">${esc(st.title)}</h2>
+            </div>
+            ${st.tag ? `<span class="station-tag">${esc(st.tag)}</span>` : ""}
+          </header>
+          <div class="station-blocks">
+            ${st.blocks.map((b, bIdx) => renderBlock(b, sIdx, bIdx)).join("")}
+          </div>
+        </section>
+      `).join("");
+
+      const footerHtml = `
+        <footer class="scrap-card scrap-card--dark deck-footer">
+          <div class="footer-privacy">${esc(DECK_DATA.meta.privacyReminder)}</div>
+          <div class="roadmap-row">
+            ${DECK_DATA.stations.map((st) => `
+              <a class="roadmap-btn ${esc(st.theme)}" href="#${esc(st.id)}">${esc(st.num)} ${esc(st.shortTitle)}</a>
+            `).join("")}
+          </div>
+          <p class="footer-credit">${esc(DECK_DATA.meta.presenter)} ｜ 本頁支援離線單檔開啟與瀏覽器列印存 PDF</p>
+        </footer>
+      `;
+
+      document.getElementById("deckMain").innerHTML = heroHtml + stationsHtml + footerHtml;
+    }
+
+    /* ==========================================================================
+       互動綁定：複製、燈箱、翻卡、橫向預覽列、進度條降級、計時器
+       ========================================================================== */
+    function initInteractions() {
+      // 1. 列印 / 存 PDF
+      document.getElementById("btnPrint").addEventListener("click", () => window.print());
+
+      // 2. 一鍵複製提示詞（含離線 file:// 降級）
+      document.addEventListener("click", async (e) => {
+        const copyBtn = e.target.closest(".btn-copy-prompt");
+        if (copyBtn) {
+          const pre = document.getElementById(copyBtn.dataset.target);
+          if (!pre) return;
+          const text = pre.textContent;
+          let copied = false;
+          try {
+            if (navigator.clipboard && window.isSecureContext) {
+              await navigator.clipboard.writeText(text);
+              copied = true;
+            }
+          } catch (_) {}
+          if (!copied) {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); copied = true; } catch (_) {}
+            ta.remove();
+          }
+          const orig = copyBtn.textContent;
+          copyBtn.textContent = copied ? "✓ 已複製！" : "請手動選取複製";
+          copyBtn.classList.add("is-copied");
+          setTimeout(() => {
+            copyBtn.textContent = orig;
+            copyBtn.classList.remove("is-copied");
+          }, 1800);
+          return;
+        }
+
+        // 3. 翻卡即時揭曉
+        const revealBtn = e.target.closest(".btn-reveal-toggle");
+        if (revealBtn) {
+          const target = document.getElementById(revealBtn.getAttribute("aria-controls"));
+          if (!target) return;
+          const willOpen = target.hidden;
+          target.hidden = !willOpen;
+          revealBtn.setAttribute("aria-expanded", String(willOpen));
+          revealBtn.textContent = willOpen ? "🙈 收合答案" : "👀 點擊揭曉答案";
+          return;
+        }
+
+        // 4. 橫向預覽列按鈕
+        const prevBtn = e.target.closest("[data-carousel-prev]");
+        if (prevBtn) {
+          const strip = document.getElementById(prevBtn.dataset.carouselPrev);
+          if (strip) strip.scrollBy({ left: -340, behavior: "smooth" });
+          return;
+        }
+        const nextBtn = e.target.closest("[data-carousel-next]");
+        if (nextBtn) {
+          const strip = document.getElementById(nextBtn.dataset.carouselNext);
+          if (strip) strip.scrollBy({ left: 340, behavior: "smooth" });
+          return;
+        }
+
+        // 5. 原生 <dialog> 圖片／圖解燈箱
+        const galBtn = e.target.closest("[data-gallery-id]");
+        if (galBtn) {
+          const parts = galBtn.dataset.galleryId.split("-");
+          const sIdx = Number(parts[1]), bIdx = Number(parts[2]), gIdx = Number(parts[3]);
+          const item = DECK_DATA.stations[sIdx]?.blocks[bIdx]?.items[gIdx];
+          if (!item) return;
+          const dialog = document.getElementById("lightboxDialog");
+          document.getElementById("lightboxTitle").textContent = item.title;
+          document.getElementById("lightboxNote").textContent = item.note || "";
+          const stage = document.getElementById("lightboxStage");
+          stage.innerHTML = item.imgSrc
+            ? `<img src="${esc(item.imgSrc)}" alt="${esc(item.title)}" />`
+            : (item.svgHtml || "");
+          dialog.showModal();
+        }
+      });
+
+      // Light-dismiss fallback for browsers without native closedby support (Safari)
+      const lightboxDialog = document.getElementById("lightboxDialog");
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const isOutside = (e, dlg) => {
+          const r = dlg.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOutside = false;
+        lightboxDialog.addEventListener("pointerdown", (e) => {
+          pressedOutside = isOutside(e, lightboxDialog);
+        });
+        lightboxDialog.addEventListener("pointerup", (e) => {
+          if (pressedOutside && isOutside(e, lightboxDialog)) lightboxDialog.close();
+        });
+      }
+
+      // 6. 導覽列目前所在分站高亮
+      const links = new Map();
+      document.querySelectorAll("[data-station-link]").forEach((a) => {
+        links.set(a.dataset.stationLink, a);
+      });
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              const id = entry.target.dataset.stationSection || "";
+              links.forEach((el, key) => el.classList.toggle("is-active", key === id));
+            }
+          }
+        },
+        { rootMargin: "-25% 0px -60% 0px", threshold: 0.01 }
+      );
+      const heroEl = document.getElementById("hero");
+      if (heroEl) io.observe(heroEl);
+      document.querySelectorAll("[data-station-section]").forEach((sec) => io.observe(sec));
+
+      // 7. 捲動進度條降級（不支援 CSS scroll-driven animation 的瀏覽器）
+      if (!CSS.supports("animation-timeline", "scroll()")) {
+        const fill = document.getElementById("progressFill");
+        const updateProgress = () => {
+          const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+          const ratio = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+          fill.style.transform = `scaleX(${ratio})`;
+        };
+        window.addEventListener("scroll", updateProgress, { passive: true });
+        updateProgress();
+      }
+
+      // 8. 課堂倒數計時器（含 Web Audio API 溫和提示音，零外部音檔）
+      const fab = document.getElementById("timerFab");
+      const panel = document.getElementById("timerPanel");
+      const display = document.getElementById("timerDisplay");
+      const startBtn = document.getElementById("timerStartBtn");
+      const resetBtn = document.getElementById("timerResetBtn");
+      const closeBtn = document.getElementById("timerCloseBtn");
+
+      let baseSeconds = 180;
+      let remaining = 180;
+      let timerId = null;
+
+      const formatTime = (sec) => {
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        return `${m}:${s}`;
+      };
+
+      const playChime = () => {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.45);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.16);
+            osc.stop(ctx.currentTime + idx * 0.16 + 0.46);
+          });
+        } catch (_) {}
+      };
+
+      const stopTimer = () => {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        startBtn.textContent = "▶ 開始";
+        fab.classList.remove("is-running");
+      };
+
+      const renderTimer = () => {
+        display.textContent = formatTime(remaining);
+      };
+
+      fab.addEventListener("click", () => {
+        const willShow = panel.hidden;
+        panel.hidden = !willShow;
+        fab.setAttribute("aria-expanded", String(willShow));
+      });
+
+      closeBtn.addEventListener("click", () => {
+        panel.hidden = true;
+        fab.setAttribute("aria-expanded", "false");
+      });
+
+      panel.querySelectorAll("[data-seconds]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          stopTimer();
+          baseSeconds = Number(btn.dataset.seconds);
+          remaining = baseSeconds;
+          renderTimer();
+        });
+      });
+
+      startBtn.addEventListener("click", () => {
+        if (timerId) {
+          stopTimer();
+          return;
+        }
+        if (remaining <= 0) remaining = baseSeconds;
+        startBtn.textContent = "⏸ 暫停";
+        fab.classList.add("is-running");
+        timerId = setInterval(() => {
+          remaining -= 1;
+          renderTimer();
+          if (remaining <= 0) {
+            stopTimer();
+            playChime();
+          }
+        }, 1000);
+      });
+
+      resetBtn.addEventListener("click", () => {
+        stopTimer();
+        remaining = baseSeconds;
+        renderTimer();
+      });
+
+      renderTimer();
+    }
+
+    renderDeck();
+    initInteractions();
+  </script>
+</body>
+</html>
