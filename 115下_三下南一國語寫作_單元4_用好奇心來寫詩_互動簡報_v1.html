@@ -1634,6 +1634,154 @@
       }
       .para-role-tag { display: inline-flex !important; }
     }
+
+    /* ==========================================================================
+       14. TEACHER PRESENTER TOOLS (畫筆 / 螢光筆 / 橡皮擦 / 雷射筆 / 聚光燈)
+       ========================================================================== */
+    .annotate-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 85;
+      pointer-events: none;
+    }
+    body.tool-drawing .annotate-canvas {
+      pointer-events: auto;
+      touch-action: none;
+      cursor: crosshair;
+    }
+    body.tool-eraser .annotate-canvas {
+      pointer-events: auto;
+      touch-action: none;
+      cursor: cell;
+    }
+
+    .laser-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 88;
+      pointer-events: none;
+    }
+
+    .spotlight-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 84;
+      pointer-events: none;
+      background: radial-gradient(
+        circle 150px at var(--spot-x, 50vw) var(--spot-y, 50vh),
+        transparent 0%,
+        transparent 130px,
+        rgba(12, 14, 26, 0.72) 185px
+      );
+    }
+    .spotlight-overlay[hidden] { display: none; }
+
+    .presenter-fab {
+      position: fixed;
+      left: 22px;
+      bottom: 22px;
+      z-index: 95;
+      min-block-size: 56px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      border: var(--border-w) solid var(--border-color);
+      background: var(--yellow-bg);
+      color: var(--ink-dark);
+      box-shadow: 4px 4px 0 var(--border-color);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 900;
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    .presenter-fab:hover { transform: scale(1.04); }
+    .presenter-fab.has-active-tool { background: var(--pink-bg); }
+
+    .presenter-panel {
+      position: fixed;
+      left: 22px;
+      bottom: 90px;
+      z-index: 96;
+      width: min(360px, calc(100vw - 32px));
+      background: var(--cream-bg);
+      color: var(--ink-dark);
+      border: var(--border-w) solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .presenter-panel[hidden] { display: none; }
+
+    .presenter-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .presenter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .ptool-btn {
+      cursor: pointer;
+      min-block-size: 42px;
+      padding: 6px 13px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      background: #ffffff;
+      color: var(--ink-dark);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      box-shadow: 2px 2px 0 var(--border-color);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ptool-btn:hover { background: var(--blue-bg); }
+    .ptool-btn[aria-pressed="true"] {
+      background: var(--yellow-bg);
+      box-shadow: 3px 3px 0 #d93860;
+    }
+
+    .color-swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .presenter-hint {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    @media print {
+      .annotate-canvas,
+      .laser-canvas,
+      .spotlight-overlay,
+      .presenter-fab,
+      .presenter-panel {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1687,6 +1835,58 @@
       <button type="button" class="btn-tactile" id="timerStartBtn">▶ 開始</button>
       <button type="button" class="btn-tactile" id="timerResetBtn">↺ 重設</button>
     </div>
+  </aside>
+
+
+  <!-- 上課註記畫布、雷射筆軌跡層與聚光燈遮罩 -->
+  <canvas class="annotate-canvas" id="annotateCanvas" aria-hidden="true"></canvas>
+  <canvas class="laser-canvas" id="laserCanvas" aria-hidden="true"></canvas>
+  <div class="spotlight-overlay" id="spotlightOverlay" hidden aria-hidden="true"></div>
+
+  <!-- 左下角：上課教學小工具浮動鈕與面板 -->
+  <button
+    type="button"
+    class="presenter-fab"
+    id="presenterFab"
+    aria-label="開啟上課畫筆與簡報筆工具"
+    aria-expanded="false"
+    aria-controls="presenterPanel"
+  >🧰 <span id="presenterFabLabel">上課工具</span></button>
+
+  <aside class="presenter-panel" id="presenterPanel" aria-label="上課教學工具列" hidden>
+    <div class="presenter-head">
+      <strong style="font-size:1.05rem;">🧰 課堂投影教學小工具</strong>
+      <button type="button" class="ptool-btn" id="presenterCloseBtn" style="min-block-size:36px;padding:4px 12px;">收合</button>
+    </div>
+
+    <div class="presenter-row" role="group" aria-label="模式切換">
+      <button type="button" class="ptool-btn" data-ptool="cursor" aria-pressed="true">👆 正常點擊</button>
+      <button type="button" class="ptool-btn" data-ptool="laser" aria-pressed="false">🔴 簡報雷射筆</button>
+      <button type="button" class="ptool-btn" data-ptool="eraser" aria-pressed="false">🧽 橡皮擦</button>
+      <button type="button" class="ptool-btn" id="btnSpotlight" aria-pressed="false">🔦 聚光燈</button>
+    </div>
+
+    <div class="presenter-row" role="group" aria-label="畫筆與螢光筆顏色">
+      <button type="button" class="ptool-btn" data-ptool="pen-red" aria-pressed="false">
+        <span class="color-swatch" style="background:#e62e5c"></span> 紅筆
+      </button>
+      <button type="button" class="ptool-btn" data-ptool="pen-blue" aria-pressed="false">
+        <span class="color-swatch" style="background:#1470cc"></span> 藍筆
+      </button>
+      <button type="button" class="ptool-btn" data-ptool="pen-green" aria-pressed="false">
+        <span class="color-swatch" style="background:#108f5a"></span> 綠筆
+      </button>
+      <button type="button" class="ptool-btn" data-ptool="highlighter" aria-pressed="false">
+        <span class="color-swatch" style="background:#ffe033"></span> 黃螢光筆
+      </button>
+    </div>
+
+    <div class="presenter-row">
+      <button type="button" class="ptool-btn" id="btnUndoStroke">↩️ 復原一筆</button>
+      <button type="button" class="ptool-btn" id="btnClearCanvas">🗑️ 清空註記</button>
+    </div>
+
+    <p class="presenter-hint">💡 快捷鍵：P 紅筆｜L 雷射筆｜E 橡皮擦｜Esc 回正常點擊</p>
   </aside>
 
   <div class="visually-hidden" id="liveAnnouncer" aria-live="polite" aria-atomic="true"></div>
@@ -3326,8 +3526,278 @@
       renderTimer();
     }
 
+
+    /* ==========================================================================
+       🧰 上課教學小工具引擎（畫筆 / 螢光筆 / 橡皮擦 / 簡報雷射筆 / 聚光燈）
+       ========================================================================== */
+    function initPresenterTools() {
+      const fab = document.getElementById("presenterFab");
+      const fabLabel = document.getElementById("presenterFabLabel");
+      const panel = document.getElementById("presenterPanel");
+      const closeBtn = document.getElementById("presenterCloseBtn");
+      const canvas = document.getElementById("annotateCanvas");
+      const laserCanvas = document.getElementById("laserCanvas");
+      const spotlight = document.getElementById("spotlightOverlay");
+      const btnSpot = document.getElementById("btnSpotlight");
+      if (!fab || !canvas || !laserCanvas) return;
+
+      const ctx = canvas.getContext("2d");
+      const lctx = laserCanvas.getContext("2d");
+      let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+
+      // 儲存所有筆畫以支援復原與視窗縮放重繪
+      const strokes = [];
+      let activeTool = "cursor";
+      let isDrawing = false;
+      let currentStroke = null;
+      let spotlightOn = false;
+      const laserPoints = [];
+      let laserRaf = null;
+
+      const TOOL_STYLES = {
+        "pen-red": { label: "紅筆中", color: "#e62e5c", width: 4.5, alpha: 1, mode: "source-over" },
+        "pen-blue": { label: "藍筆中", color: "#1470cc", width: 4.5, alpha: 1, mode: "source-over" },
+        "pen-green": { label: "綠筆中", color: "#108f5a", width: 4.5, alpha: 1, mode: "source-over" },
+        "highlighter": { label: "黃螢光", color: "#ffe633", width: 20, alpha: 0.36, mode: "source-over" },
+        "eraser": { label: "橡皮擦", color: "#000000", width: 30, alpha: 1, mode: "destination-out" },
+      };
+
+      function resizeCanvases() {
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const docW = document.documentElement.clientWidth;
+        const docH = Math.max(document.documentElement.scrollHeight, window.innerHeight);
+        canvas.style.width = docW + "px";
+        canvas.style.height = docH + "px";
+        canvas.width = Math.floor(docW * dpr);
+        canvas.height = Math.floor(docH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        redrawAllStrokes();
+
+        laserCanvas.width = Math.floor(window.innerWidth * dpr);
+        laserCanvas.height = Math.floor(window.innerHeight * dpr);
+        lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function drawStroke(st) {
+        if (!st || st.points.length === 0) return;
+        ctx.save();
+        ctx.globalCompositeOperation = st.mode;
+        ctx.globalAlpha = st.alpha;
+        ctx.strokeStyle = st.color;
+        ctx.lineWidth = st.width;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(st.points[0].x, st.points[0].y);
+        for (let i = 1; i < st.points.length; i++) {
+          ctx.lineTo(st.points[i].x, st.points[i].y);
+        }
+        if (st.points.length === 1) {
+          ctx.lineTo(st.points[0].x + 0.1, st.points[0].y + 0.1);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function redrawAllStrokes() {
+        ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+        for (const st of strokes) drawStroke(st);
+      }
+
+      function setTool(tool) {
+        activeTool = tool;
+        document.body.classList.remove("tool-drawing", "tool-eraser");
+        if (tool.startsWith("pen-") || tool === "highlighter") {
+          document.body.classList.add("tool-drawing");
+        } else if (tool === "eraser") {
+          document.body.classList.add("tool-eraser");
+        }
+
+        panel.querySelectorAll("[data-ptool]").forEach((b) => {
+          b.setAttribute("aria-pressed", String(b.dataset.ptool === tool));
+        });
+
+        const isActive = tool !== "cursor" || spotlightOn;
+        fab.classList.toggle("has-active-tool", isActive);
+        if (tool === "cursor") {
+          fabLabel.textContent = spotlightOn ? "聚光燈中" : "上課工具";
+        } else if (tool === "laser") {
+          fabLabel.textContent = "🔴 雷射筆";
+        } else {
+          fabLabel.textContent = TOOL_STYLES[tool]?.label || "畫筆中";
+        }
+      }
+
+      fab.addEventListener("click", () => {
+        const willOpen = panel.hidden;
+        panel.hidden = !willOpen;
+        fab.setAttribute("aria-expanded", String(willOpen));
+        if (willOpen) resizeCanvases();
+      });
+
+      closeBtn.addEventListener("click", () => {
+        panel.hidden = true;
+        fab.setAttribute("aria-expanded", "false");
+      });
+
+      panel.querySelectorAll("[data-ptool]").forEach((btn) => {
+        btn.addEventListener("click", () => setTool(btn.dataset.ptool));
+      });
+
+      btnSpot.addEventListener("click", () => {
+        spotlightOn = !spotlightOn;
+        spotlight.hidden = !spotlightOn;
+        btnSpot.setAttribute("aria-pressed", String(spotlightOn));
+        setTool(activeTool);
+      });
+
+      document.getElementById("btnUndoStroke")?.addEventListener("click", () => {
+        strokes.pop();
+        redrawAllStrokes();
+      });
+
+      document.getElementById("btnClearCanvas")?.addEventListener("click", () => {
+        strokes.length = 0;
+        redrawAllStrokes();
+      });
+
+      // 畫筆與橡皮擦書寫事件（採用 pageX / pageY 文件座標，捲動頁面筆跡不會跑位）
+      canvas.addEventListener("pointerdown", (e) => {
+        if (!TOOL_STYLES[activeTool]) return;
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+        isDrawing = true;
+        const style = TOOL_STYLES[activeTool];
+        currentStroke = {
+          color: style.color,
+          width: style.width,
+          alpha: style.alpha,
+          mode: style.mode,
+          points: [{ x: e.pageX, y: e.pageY }],
+        };
+        drawStroke(currentStroke);
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!isDrawing || !currentStroke) return;
+        const pt = { x: e.pageX, y: e.pageY };
+        const prev = currentStroke.points[currentStroke.points.length - 1];
+        currentStroke.points.push(pt);
+        ctx.save();
+        ctx.globalCompositeOperation = currentStroke.mode;
+        ctx.globalAlpha = currentStroke.alpha;
+        ctx.strokeStyle = currentStroke.color;
+        ctx.lineWidth = currentStroke.width;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(prev.x, prev.y);
+        ctx.lineTo(pt.x, pt.y);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      function endStroke() {
+        if (isDrawing && currentStroke) {
+          strokes.push(currentStroke);
+          currentStroke = null;
+        }
+        isDrawing = false;
+      }
+      canvas.addEventListener("pointerup", endStroke);
+      canvas.addEventListener("pointercancel", endStroke);
+
+      // 雷射筆漸隱軌跡 & 聚光燈跟隨游標
+      function renderLaserLoop() {
+        const now = performance.now();
+        lctx.clearRect(0, 0, laserCanvas.width / dpr, laserCanvas.height / dpr);
+        while (laserPoints.length && now - laserPoints[0].t > 520) {
+          laserPoints.shift();
+        }
+        if (laserPoints.length > 1) {
+          for (let i = 1; i < laserPoints.length; i++) {
+            const p0 = laserPoints[i - 1], p1 = laserPoints[i];
+            const life = Math.max(0, 1 - (now - p1.t) / 520);
+            lctx.strokeStyle = `rgba(255, 42, 75, ${life * 0.85})`;
+            lctx.lineWidth = 4 + life * 4;
+            lctx.lineCap = "round";
+            lctx.beginPath();
+            lctx.moveTo(p0.x, p0.y);
+            lctx.lineTo(p1.x, p1.y);
+            lctx.stroke();
+          }
+        }
+        if (laserPoints.length > 0 && activeTool === "laser") {
+          const head = laserPoints[laserPoints.length - 1];
+          lctx.save();
+          lctx.fillStyle = "#ff1f44";
+          lctx.shadowColor = "#ff1f44";
+          lctx.shadowBlur = 16;
+          lctx.beginPath();
+          lctx.arc(head.x, head.y, 7.5, 0, Math.PI * 2);
+          lctx.fill();
+          lctx.fillStyle = "#ffffff";
+          lctx.beginPath();
+          lctx.arc(head.x, head.y, 2.8, 0, Math.PI * 2);
+          lctx.fill();
+          lctx.restore();
+        }
+        if (laserPoints.length > 0 || activeTool === "laser") {
+          laserRaf = requestAnimationFrame(renderLaserLoop);
+        } else {
+          laserRaf = null;
+        }
+      }
+
+      document.addEventListener("pointermove", (e) => {
+        if (spotlightOn) {
+          spotlight.style.setProperty("--spot-x", e.clientX + "px");
+          spotlight.style.setProperty("--spot-y", e.clientY + "px");
+        }
+        if (activeTool === "laser") {
+          laserPoints.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+          if (!laserRaf) laserRaf = requestAnimationFrame(renderLaserLoop);
+        }
+      });
+
+      // 鍵盤快捷鍵（在輸入框打字時不觸發，僅在課堂投影瀏覽時觸發）
+      document.addEventListener("keydown", (e) => {
+        if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) {
+          return;
+        }
+        if (e.key === "Escape") {
+          if (spotlightOn) {
+            spotlightOn = false;
+            spotlight.hidden = true;
+            btnSpot.setAttribute("aria-pressed", "false");
+          }
+          setTool("cursor");
+        } else if (e.key === "l" || e.key === "L") {
+          setTool(activeTool === "laser" ? "cursor" : "laser");
+        } else if (e.key === "p" || e.key === "P") {
+          setTool(activeTool === "pen-red" ? "cursor" : "pen-red");
+        } else if (e.key === "e" || e.key === "E") {
+          setTool(activeTool === "eraser" ? "cursor" : "eraser");
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+          if (strokes.length > 0) {
+            e.preventDefault();
+            strokes.pop();
+            redrawAllStrokes();
+          }
+        }
+      });
+
+      // 當內容展開（範文切換、手風琴展開、大屏放大）造成頁面高度變化時同步畫布尺寸
+      const ro = new ResizeObserver(() => resizeCanvases());
+      const mainEl = document.getElementById("deckMain");
+      if (mainEl) ro.observe(mainEl);
+      window.addEventListener("resize", resizeCanvases);
+      resizeCanvases();
+    }
+
     renderDeck();
     initInteractions();
+    initPresenterTools();
   </script>
 </body>
 </html>
